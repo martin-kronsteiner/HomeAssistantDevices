@@ -1,4 +1,4 @@
-"""Run the PC companion at user sign-in without a console window.
+"""Run one tray-controlled companion process without a console window.
 
 Output and exceptions go to a rotating log in LocalAppData. This process
 waits for the HA switch; it does not need a Home Assistant user token.
@@ -9,8 +9,6 @@ from logging.handlers import RotatingFileHandler
 import os
 from pathlib import Path
 import sys
-import time
-import traceback
 
 
 class _LogStream:
@@ -42,19 +40,12 @@ def main():
     sys.stdout = _LogStream(logger)
     sys.stderr = _LogStream(logger)
 
-    # Let the desktop audio session settle after Windows sign-in.
-    time.sleep(10)
     from live import main as run_companion
-
-    while True:
-        try:
-            logger.info("Starting Audio Light Sync companion")
-            run_companion()
-        except SystemExit as exc:
-            logger.warning("Companion exited: %s", exc.code)
-        except Exception:
-            logger.error("Companion crashed:\n%s", traceback.format_exc())
-        time.sleep(15)
+    logger.info("Starting Audio Light Sync companion")
+    try:
+        run_companion(["--control-stdin"])
+    except Exception:
+        logger.exception("Companion crashed")
 
 
 if __name__ == "__main__":

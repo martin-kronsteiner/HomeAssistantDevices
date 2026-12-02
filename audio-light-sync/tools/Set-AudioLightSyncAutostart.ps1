@@ -19,7 +19,9 @@ $ErrorActionPreference = 'Stop'
 
 $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $name = 'AudioLightSync'
-$runner = Join-Path (Split-Path -Parent $PSScriptRoot) 'companion\startup.pyw'
+$companion = Join-Path (Split-Path -Parent $PSScriptRoot) 'companion'
+$runner = Join-Path $companion 'tray.pyw'
+$legacyRunner = Join-Path $companion 'startup.pyw'
 
 if (-not (Test-Path -LiteralPath $runner -PathType Leaf)) {
     throw "Missing companion runner: $runner"
@@ -46,14 +48,14 @@ if ($Mode -eq 'Enable') {
     if (-not (Test-Path -LiteralPath $pairing -PathType Leaf)) {
         throw 'No local pairing found. Pair the companion once before enabling auto-start.'
     }
-    $value = '"{0}" "{1}"' -f $launcher.Source, (Resolve-Path -LiteralPath $runner).Path
-    if ($current -and $current -cne $value) {
+    $value = '"{0}" "{1}" --start' -f $launcher.Source, (Resolve-Path -LiteralPath $runner).Path
+    $legacy = '"{0}" "{1}"' -f $launcher.Source, (Resolve-Path -LiteralPath $legacyRunner).Path
+    if ($current -and $current -cne $value -and $current -cne $legacy) {
         throw "An AudioLightSync entry already points elsewhere: $current"
     }
     New-Item -Path $runKey -Force | Out-Null
     New-ItemProperty -Path $runKey -Name $name -Value $value -PropertyType String -Force | Out-Null
-    Write-Host 'Auto-start registered for this Windows user at next sign-in.'
-    Write-Host 'The HA switch controls audio capture after sign-in.'
+    Write-Host 'Tray and audio analysis will start for this Windows user at next sign-in.'
     return
 }
 
@@ -63,11 +65,13 @@ if (-not $current) {
 }
 
 if ($launcher) {
-    $expected = '"{0}" "{1}"' -f $launcher.Source, (Resolve-Path -LiteralPath $runner).Path
-    if ($current -cne $expected) {
+    $expected = '"{0}" "{1}" --start' -f $launcher.Source, (Resolve-Path -LiteralPath $runner).Path
+    $legacy = '"{0}" "{1}"' -f $launcher.Source, (Resolve-Path -LiteralPath $legacyRunner).Path
+    if ($current -cne $expected -and $current -cne $legacy) {
         throw "Existing entry points elsewhere; not removing: $current"
     }
-} elseif (-not $current.Contains((Resolve-Path -LiteralPath $runner).Path)) {
+} elseif (-not $current.Contains((Resolve-Path -LiteralPath $runner).Path) -and
+        -not $current.Contains((Resolve-Path -LiteralPath $legacyRunner).Path)) {
     throw "Existing entry points elsewhere; not removing: $current"
 }
 

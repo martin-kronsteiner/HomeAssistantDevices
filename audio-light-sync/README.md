@@ -35,19 +35,19 @@ The [Home Assistant adapter](custom_components/audio_light_sync/) loaded in the 
 
 A second 30-second run with the revised sender showed alternating `PULSE`/`REST` without consecutive duplicate `PULSE` reports. HA settings versions 5–8 reached the PC while music played, and changing the pulse hue visibly changed the ring color. Eighteen isolated tests pass. Live threshold edits, disconnect recovery, and command latency still need verification. See [the protocol design](docs/protocol-v1.md).
 
-## Windows sign-in startup (experimental)
+## Windows notification-area controller (experimental)
 
-[The startup runner](companion/startup.pyw) can keep the already paired companion running without a console. It waits for the HA switch and writes a rotating log under the Windows user's `LocalAppData/AudioLightSync`. [The per-user setup script](tools/Set-AudioLightSyncAutostart.ps1) manages only the `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` entry named `AudioLightSync`; it does not change HA or install Python packages.
-
-From the `audio-light-sync` directory in PowerShell:
+After one-time pairing, start [the tray controller](companion/tray.pyw) from the `audio-light-sync` directory:
 
 ```powershell
-.\tools\Set-AudioLightSyncAutostart.ps1 -Mode Status
-.\tools\Set-AudioLightSyncAutostart.ps1 -Mode Enable
-.\tools\Set-AudioLightSyncAutostart.ps1 -Mode Disable
+pyw companion/tray.pyw
 ```
 
-Enabling takes effect at the next Windows sign-in. Keep the repository at the same path and avoid starting a second manual companion. The source now uses a Windows session mutex to reject a duplicate process. This startup path has passed syntax checks only; it has **not** yet been exercised on Windows.
+Look for **Audio Light Sync** in the Windows notification area (possibly under the hidden-icons arrow). Right-click for **Starten**, **Stoppen**, **Mit Windows starten**, and **Beenden**. The tooltip/menu shows whether music is active, the HA switch is off, or HA is unreachable. The controller stays open while the audio analysis is stopped. **Starten** launches a separate, console-free companion; **Stoppen** asks it to send REST to HA and exit. The HA **Music sync** switch still controls whether the running companion captures audio. Neither the tray nor the companion needs a HA user token.
+
+**Mit Windows starten** registers the tray for the current Windows user and starts analysis after a ten-second sign-in delay. The menu replaces the old unsupervised `startup.pyw` Run entry when it exactly matches this repository's previous entry. The separate [setup script](tools/Set-AudioLightSyncAutostart.ps1) remains available for checking or changing the same `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run` entry; it now points to the tray. Keep the repository at the same path. A Windows session mutex rejects duplicate audio-analysis processes; close a manually started `live.py` before using **Starten**.
+
+The child writes a rotating `companion.log` and a temporary, URL-free `status.json` in the user's `LocalAppData/AudioLightSync`. If a stop request hangs, the tray terminates the child after ten seconds; in that exceptional case the final REST delivery cannot be guaranteed. Windows UI operation has **not** yet been verified on the user's PC.
 
 ## Publication work still open
 

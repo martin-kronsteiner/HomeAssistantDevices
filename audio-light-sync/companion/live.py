@@ -91,8 +91,9 @@ def load_pairing():
 class StateWorker:
     """Send the latest state on a separate thread; never backlog audio events."""
 
-    def __init__(self, client):
+    def __init__(self, client, status_callback=None):
         self.client = client
+        self.status_callback = status_callback
         self.condition = threading.Condition()
         self.enabled = False
         self.connected = False
@@ -180,6 +181,8 @@ class StateWorker:
                 if not warned:
                     print(f"HA connection or settings unavailable: {exc}", flush=True)
                     warned = True
+                if self.status_callback:
+                    self.status_callback("offline")
                 continue
             with self.condition:
                 self.enabled = enabled
@@ -202,6 +205,47 @@ class StateWorker:
             if warned:
                 print("HA connection restored.", flush=True)
                 warned = False
+            if self.status_callback:
+                self.status_callback("active" if enabled else "waiting")
+
+
+def watch_stop_input(stop_requested):
+    """The tray owns stdin; a closed pipe also asks the companion to stop."""
+    try:
+        for line in sys.stdin:
+            if line.strip() == "stop":
+                break
+    finally:
+        stop_requested.set()
+
+
+def tray_status_writer():
+    """Expose only process/status metadata, never the paired webhook URL."""
+    path = pairing_path().with_name("status.json")
+    previous = None
+
+    def write(state):
+        nonlocal previous
+        if state == previous:
+            return
+        payload = json.dumps({"pid": os.getpid(), "state": state})
+        temporary = path.with_name(f"status-{os.getpid()}.tmp")
+        try:
+            temporary.write_text(payload, encoding="utf-8")
+            os.replace(temporary, path)
+            previous = state
+        except OSError:
+            pass
+
+    def remove():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if data.get("pid") == os.getpid():
+                path.unlink(missing_ok=True)
+        except (OSError, ValueError):
+            pass
+
+    return write, remove
 
 
 def main(argv=None):
@@ -214,6 +258,7 @@ def main(argv=None):
     parser.add_argument("--speaker", help="playback device; default: Windows default")
     parser.add_argument("--duration", type=float, default=0,
                         help="seconds; 0 means run until Ctrl+C")
+    parser.add_argument("--control-stdin", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if not math.isfinite(args.duration) or args.duration < 0:
         parser.error("--duration must be finite and nonnegative")
@@ -256,23 +301,32 @@ def main(argv=None):
         mutex = acquire_single_instance()
     except RuntimeError as exc:
         parser.exit(2, f"{exc}. Stop the existing process first.\n")
-    worker = StateWorker(client)
+    stop_requested = threading.Event()
+    write_status = remove_status = None
+    if args.control_stdin:
+        write_status, remove_status = tray_status_writer()
+        write_status("starting")
+        if sys.stdin is None:
+            parser.exit(2, "Tray control pipe is unavailable.\n")
+        threading.Thread(target=watch_stop_input, args=(stop_requested,),
+                         daemon=True).start()
+    worker = StateWorker(client, status_callback=write_status)
     deadline = time.monotonic() + args.duration if args.duration else None
     try:
         worker.start()
         print(f"Loopback: {speaker.name}; waiting for the HA Music sync switch.",
               flush=True)
-        while deadline is None or time.monotonic() < deadline:
+        while not stop_requested.is_set() and (deadline is None or time.monotonic() < deadline):
             enabled, settings, version = worker.snapshot()
             if not enabled:
-                time.sleep(0.1)
+                stop_requested.wait(0.1)
                 continue
             detector = BassPulseDetector(settings)
             current_version = version
             print("Music sync enabled in HA.", flush=True)
             with loopback.recorder(samplerate=48000, channels=[0, 1],
                                    blocksize=4800) as recorder:
-                while deadline is None or time.monotonic() < deadline:
+                while not stop_requested.is_set() and (deadline is None or time.monotonic() < deadline):
                     enabled, settings, version = worker.snapshot()
                     if not enabled:
                         break
@@ -292,6 +346,8 @@ def main(argv=None):
     finally:
         if worker.thread.is_alive():
             worker.stop()
+        if remove_status:
+            remove_status()
         release_single_instance(mutex)
 
 
