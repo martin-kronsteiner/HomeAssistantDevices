@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import sys
+import threading
 import time
 import unittest
 
@@ -24,6 +25,20 @@ class FakeClient:
     def post(self, payload):
         self.messages.append(payload)
         return parse_response(response())
+
+
+class SlowPulseClient(FakeClient):
+    def __init__(self):
+        super().__init__()
+        self.started = threading.Event()
+        self.release = threading.Event()
+
+    def post(self, payload):
+        result = super().post(payload)
+        if payload.get("state") == "pulse":
+            self.started.set()
+            self.release.wait(timeout=1)
+        return result
 
 
 class WebhookClientTests(unittest.TestCase):
@@ -64,6 +79,54 @@ class WebhookClientTests(unittest.TestCase):
             worker.stop()
         self.assertFalse(worker.thread.is_alive())
         self.assertEqual(client.messages[-1].get("state"), "rest")
+
+    def test_coalesced_rest_then_pulse_is_not_sent_twice(self):
+        client = FakeClient()
+        worker = StateWorker(client)
+        worker.start()
+        try:
+            deadline = time.monotonic() + 1
+            while not worker.snapshot()[0] and time.monotonic() < deadline:
+                time.sleep(0.01)
+            self.assertTrue(worker.snapshot()[0])
+            worker.submit("pulse")
+            deadline = time.monotonic() + 1
+            while not any(m.get("state") == "pulse" for m in client.messages) and time.monotonic() < deadline:
+                time.sleep(0.01)
+            self.assertTrue(any(m.get("state") == "pulse" for m in client.messages))
+            worker.submit("rest")
+            worker.submit("pulse")
+            time.sleep(0.35)
+            self.assertEqual(
+                [m["state"] for m in client.messages if m["kind"] == "state"],
+                ["pulse"],
+            )
+        finally:
+            worker.stop()
+
+    def test_rest_during_in_flight_pulse_is_preserved(self):
+        client = SlowPulseClient()
+        worker = StateWorker(client)
+        worker.start()
+        try:
+            deadline = time.monotonic() + 1
+            while not worker.snapshot()[0] and time.monotonic() < deadline:
+                time.sleep(0.01)
+            self.assertTrue(worker.snapshot()[0])
+            worker.submit("pulse")
+            self.assertTrue(client.started.wait(timeout=1))
+            worker.submit("rest")
+            client.release.set()
+            deadline = time.monotonic() + 1
+            while len([m for m in client.messages if m["kind"] == "state"]) < 2 and time.monotonic() < deadline:
+                time.sleep(0.01)
+            self.assertEqual(
+                [m["state"] for m in client.messages if m["kind"] == "state"],
+                ["pulse", "rest"],
+            )
+        finally:
+            client.release.set()
+            worker.stop()
 
 
 if __name__ == "__main__":
