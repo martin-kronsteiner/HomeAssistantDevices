@@ -161,6 +161,7 @@ class StateWorker:
                 if version != self.version:
                     self.settings = settings
                     self.version = version
+                    print(f"HA settings version {version} applied.", flush=True)
                 if kind == "state":
                     last_state_at = time.monotonic()
                     self.in_flight = None
@@ -250,7 +251,10 @@ def main(argv=None):
                     event = detector.process(samples, 48000, time.monotonic())
                     if event is not None:
                         worker.submit(event)
-            print("Music sync paused by HA or connection loss.", flush=True)
+            if deadline is not None and time.monotonic() >= deadline:
+                print("Duration ended.", flush=True)
+            else:
+                print("Music sync paused by HA or connection loss.", flush=True)
     except KeyboardInterrupt:
         print("Stopped.")
     finally:
