@@ -67,7 +67,7 @@ WM_LBUTTONDBLCLK = 0x0203
 ID_START, ID_STOP, ID_AUTOSTART, ID_EXIT, ID_PAIR = 101, 102, 103, 104, 105
 NIM_ADD, NIM_MODIFY, NIM_DELETE = 0, 1, 2
 NIF_MESSAGE, NIF_ICON, NIF_TIP = 1, 2, 4
-MF_STRING, MF_GRAYED, MF_DISABLED, MF_SEPARATOR, MF_CHECKED = 0, 1, 2, 0x800, 8
+MF_STRING, MF_GRAYED, MF_SEPARATOR, MF_CHECKED = 0, 1, 0x800, 8
 TPM_RIGHTBUTTON = 2
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 RUN_NAME = "AudioLightSync"
@@ -173,6 +173,8 @@ class Tray:
         u.AppendMenuW.argtypes = [
             wintypes.HMENU, wintypes.UINT, ctypes.c_size_t, wintypes.LPCWSTR,
         ]
+        u.SetMenuDefaultItem.argtypes = [wintypes.HMENU, wintypes.UINT, wintypes.UINT]
+        u.SetMenuDefaultItem.restype = wintypes.BOOL
         u.GetCursorPos.argtypes = [ctypes.POINTER(wintypes.POINT)]
         u.TrackPopupMenu.argtypes = [
             wintypes.HMENU, wintypes.UINT, ctypes.c_int, ctypes.c_int,
@@ -336,8 +338,10 @@ class Tray:
     def _show_menu(self):
         menu = self.user32.CreatePopupMenu()
         state = self._state()
-        self.user32.AppendMenuW(menu, MF_STRING | MF_DISABLED, 0,
-                                "Audio Light Sync")
+        self.user32.AppendMenuW(menu, MF_STRING, 0, "Audio Light Sync")
+        # Windows renders the default menu item in bold. Its command ID 0
+        # is deliberately ignored, so the title is visible but has no action.
+        self.user32.SetMenuDefaultItem(menu, 0, 1)  # first item by position
         self.user32.AppendMenuW(menu, MF_STRING | MF_GRAYED, 0,
                                 "Status: " + self._label(state))
         self.user32.AppendMenuW(menu, MF_SEPARATOR, 0, None)

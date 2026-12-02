@@ -68,5 +68,5 @@ jobs:
           $tag = "audio-light-sync-windows-v$version"
           if ($env:GITHUB_REF_NAME -cne $tag) { throw "Tag does not match Windows app version: $tag" }
           $setup = (Resolve-Path "./audio-light-sync/dist/windows/AudioLightSync-Setup-$version.exe").Path
-          gh release create $tag $setup --verify-tag --title "Audio Light Sync Windows $version" --notes "Windows installer with a labeled tray menu. The installer is not digitally signed."
+          gh release create $tag $setup --verify-tag --title "Audio Light Sync Windows $version" --notes "Windows installer with a bold, readable tray title. The installer is not digitally signed."
           if ($LASTEXITCODE -ne 0) { throw 'Windows release publication failed.' }
