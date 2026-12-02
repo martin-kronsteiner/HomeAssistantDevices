@@ -42,6 +42,10 @@ if ($Mode -eq 'Status') {
 }
 
 if ($Mode -eq 'Enable') {
+    $pairing = Join-Path $env:LOCALAPPDATA 'AudioLightSync\pairing.json'
+    if (-not (Test-Path -LiteralPath $pairing -PathType Leaf)) {
+        throw 'No local pairing found. Pair the companion once before enabling auto-start.'
+    }
     $value = '"{0}" "{1}"' -f $launcher.Source, (Resolve-Path -LiteralPath $runner).Path
     if ($current -and $current -cne $value) {
         throw "An AudioLightSync entry already points elsewhere: $current"
