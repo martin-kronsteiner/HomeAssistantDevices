@@ -12,6 +12,7 @@ from homeassistant.const import Platform
 from homeassistant.exceptions import HomeAssistantError
 
 from .const import CONF_LIGHT_ENTITY, CONF_WEBHOOK_ID, DOMAIN, NUMBER_SETTINGS
+from .frontend import async_register_card, async_remove_card
 from .protocol import Controls, ProtocolError, Receiver
 
 _LOGGER = logging.getLogger(__name__)
@@ -162,6 +163,10 @@ async def async_setup_entry(hass, entry):
         await runtime.close()
         hass.data[DOMAIN].pop(entry.entry_id, None)
         raise
+    try:
+        await async_register_card(hass)
+    except Exception:
+        _LOGGER.exception("Could not register Audio Light Sync dashboard card")
     return True
 
 
@@ -171,3 +176,11 @@ async def async_unload_entry(hass, entry):
     webhook.async_unregister(hass, entry.data[CONF_WEBHOOK_ID])
     await hass.data[DOMAIN].pop(entry.entry_id).close()
     return True
+
+
+async def async_remove_entry(hass, entry):
+    """Clean up the dashboard resource when the integration is deleted."""
+    try:
+        await async_remove_card(hass)
+    except Exception:
+        _LOGGER.exception("Could not remove Audio Light Sync dashboard resource")

@@ -34,6 +34,18 @@ nicht; er sendet nur `pulse` oder `rest` an einen lokalen HA-Webhook.
 Bei einem Update der Integration fordert HA gegebenenfalls einen Neustart an.
 Bestehende Einstellungen und die PC-Kopplung bleiben erhalten.
 
+### Dashboard-Karte
+
+Nach dem Neustart **Karte hinzufügen → Audio Light Sync** wählen oder im
+YAML-Editor einer Karte `type: custom:audio-light-sync-card` einfügen. Oben
+liegt Ein/Aus, darunter lassen sich die Einstellungen aufklappen. Die
+Ringfarben werden über Farbfelder ausgewählt. Die Karte übersetzt ihre Texte
+nach der HA-Oberflächensprache (Deutsch/Englisch). Für UI-verwaltete Dashboards
+wird sie von der Integration automatisch bereitgestellt.
+
+[Anleitung auf Deutsch](docs/dashboard-card.de.md) ·
+[English instructions](docs/dashboard-card.en.md)
+
 ### Ziel-Leuchte später ändern
 
 Im Menü des **Integrationseintrags** **Neu konfigurieren** wählen und eine

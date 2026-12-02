@@ -44,6 +44,9 @@ def build(destination: Path, repository: str | None = None) -> Path:
     shutil.copyfile(PROJECT / "docs" / "marketplace-readme.de.md", destination / "README.md")
     (destination / "docs").mkdir()
     shutil.copyfile(PROJECT / "docs" / "controls.de.md", destination / "docs" / "controls.de.md")
+    for language in ("de", "en"):
+        name = f"dashboard-card.{language}.md"
+        shutil.copyfile(PROJECT / "docs" / name, destination / "docs" / name)
     (destination / "hacs.json").write_text(json.dumps({
         "name": "Audio Light Sync",
         "homeassistant": "2026.11.0",

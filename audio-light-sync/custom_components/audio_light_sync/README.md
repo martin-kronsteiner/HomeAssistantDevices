@@ -18,8 +18,9 @@ Entity and device names are translated in English and German through
 `icons.json`. The Music sync switch stays in **Controls**; the ten numeric
 settings use the **Configuration** entity category. Home Assistant's device
 page sorts each category by localized entity name, so this integration cannot
-specify a custom row order there. Use a dashboard Entities card for a precise
-order or grouped sections. Existing entity unique IDs and saved values stay
+specify a custom row order there. Version 0.1.4 bundles a separate dashboard
+card with a switch, collapsible settings, and color swatches; it registers
+itself for UI-managed dashboard resources. Existing entity unique IDs and saved values stay
 the same after this change; user-customized entity names and icons take
 precedence over integration defaults.
 
@@ -27,6 +28,8 @@ The standard device page cannot contain a free-form README. A short
 [German control guide](../../docs/controls.de.md) and an optional
 [Markdown help card](../../docs/homeassistant-help-card.de.yaml) are provided
 for a dashboard beside the settings. Neither requires another HA component.
+The bundled [dashboard card](../../docs/dashboard-card.de.md) uses the
+integration's existing entities and displays German or English labels.
 
 The receiver rejects malformed and replayed requests, restricts the webhook
 to local POST requests, coalesces light commands to at most four per second,
@@ -46,11 +49,11 @@ flow. The package builder is `tools/build_marketplace_repository.py`.
 
 For the existing private development installation, the offline installer
 remains available as
-[dist/audio-light-sync-ha-0.1.3-install.sh](../../dist/audio-light-sync-ha-0.1.3-install.sh).
+[dist/audio-light-sync-ha-0.1.4-install.sh](../../dist/audio-light-sync-ha-0.1.4-install.sh).
 If needed, transfer it to Home Assistant's `/config` directory and run:
 
 ```sh
-sh /config/audio-light-sync-ha-0.1.3-install.sh
+sh /config/audio-light-sync-ha-0.1.4-install.sh
 ```
 
 The installer checks the bundled archive before changing the installation,
@@ -90,4 +93,4 @@ Maintainers regenerate it after integration changes with
 
 The live audio-to-light path was verified against HA Core 2026.10.4. The
 translation, entity-category, and icon update was verified on HA Core 2026.11.3.
-The new reconfigure flow and packaged Windows installer still need live checks.
+The new reconfigure flow and dashboard card still need live checks.

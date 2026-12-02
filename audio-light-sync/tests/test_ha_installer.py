@@ -29,6 +29,7 @@ class InstallerTest(unittest.TestCase):
             target = config / "custom_components" / "audio_light_sync"
             self.assertTrue((target / "translations" / "de.json").exists())
             self.assertTrue((target / "icons.json").exists())
+            self.assertTrue((target / "frontend" / "audio-light-sync-card.js").exists())
             for name, pixels in (("icon.png", 256), ("icon@2x.png", 512)):
                 png = (target / "brand" / name).read_bytes()
                 self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")

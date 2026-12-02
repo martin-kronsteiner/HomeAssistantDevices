@@ -24,7 +24,10 @@ class MarketplacePackageTests(unittest.TestCase):
             self.assertEqual((components[0] / "manifest.json").read_bytes(),
                              (source / "manifest.json").read_bytes())
             self.assertTrue((components[0] / "brand" / "icon.png").exists())
+            self.assertTrue((components[0] / "frontend" / "audio-light-sync-card.js").exists())
             self.assertTrue((target / "docs" / "controls.de.md").exists())
+            self.assertTrue((target / "docs" / "dashboard-card.de.md").exists())
+            self.assertTrue((target / "docs" / "dashboard-card.en.md").exists())
             manifest = json.loads((components[0] / "manifest.json").read_text())
             self.assertEqual(manifest["domain"], "audio_light_sync")
             self.assertTrue(manifest["issue_tracker"])

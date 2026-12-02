@@ -24,6 +24,17 @@ Die manuell installierte HA-Version 0.1.2 einschließlich Logo,
 [Die Regler im Detail](docs/controls.de.md) ·
 [Technisches Protokoll](docs/protocol-v1.md)
 
+## Dashboard-Karte
+
+Ab HA-Integration 0.1.4 ist die Karte **Audio Light Sync** im Kartenkatalog
+verfügbar. Sie hat oben Ein/Aus, darunter eine aufklappbare Zeile
+**Einstellungen**. Ruhe- und Impulsfarben wählt man aus benannten Farbfeldern
+statt über Farbton-Gradwerte. Die Karte verwendet die HA-Oberflächensprache
+(Deutsch oder Englisch) und benötigt kein weiteres Kartenpaket.
+
+[Karte einrichten (Deutsch)](docs/dashboard-card.de.md) ·
+[Card setup (English)](docs/dashboard-card.en.md)
+
 ## Ziel-Leuchte in HA
 
 Die Ziel-Leuchte muss bereits als `light.*` in HA eingerichtet sein und
@@ -58,7 +69,7 @@ und `custom_components/audio_light_sync/`. Das Sammel-Repository bleibt die
 Quelle für mehrere Geräte; das einzelne Installations-Repository wird erst
 zur Veröffentlichung aus diesem Stand bestückt. `--repository` setzt die
 Dokumentations- und Issue-Links auf dieses öffentliche Repository. Die bestehende
-[Offline-Installationsdatei](dist/audio-light-sync-ha-0.1.3-install.sh) bleibt
+[Offline-Installationsdatei](dist/audio-light-sync-ha-0.1.4-install.sh) bleibt
 für Entwicklung und Wiederherstellung erhalten, ist aber nicht der geplante
 Endnutzerweg.
 

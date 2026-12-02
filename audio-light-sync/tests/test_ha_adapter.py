@@ -17,6 +17,11 @@ def load_bridge():
     webhook = types.ModuleType("homeassistant.components.webhook")
     webhook.async_register = lambda *a, **k: None
     webhook.async_unregister = lambda *a, **k: None
+    frontend = types.ModuleType("homeassistant.components.frontend")
+    frontend.add_extra_js_url = lambda *a, **k: None
+    frontend.remove_extra_js_url = lambda *a, **k: None
+    http = types.ModuleType("homeassistant.components.http")
+    http.StaticPathConfig = lambda *a, **k: (a, k)
     const = types.ModuleType("homeassistant.const")
     const.Platform = types.SimpleNamespace(NUMBER="number", SWITCH="switch")
     exceptions = types.ModuleType("homeassistant.exceptions")
@@ -24,6 +29,8 @@ def load_bridge():
     for name, module in (
         ("homeassistant", ha), ("homeassistant.components", components),
         ("homeassistant.components.webhook", webhook),
+        ("homeassistant.components.frontend", frontend),
+        ("homeassistant.components.http", http),
         ("homeassistant.const", const),
         ("homeassistant.exceptions", exceptions),
     ):
