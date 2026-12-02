@@ -1,0 +1,20 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Audio Light Sync",
+        "description": "Choose the light that the PC's bass pulses will control.",
+        "data": {"light_entity": "Light"}
+      }
+    },
+    "abort": {"single_instance_allowed": "Only one audio companion is supported."}
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "PC pairing",
+        "description": "Pairing path: {webhook_path}. Add this path to your Home Assistant internal HTTPS address. Treat the full address as a secret. To change the light in this preview, remove and add the integration again."
+      }
+    }
+  }
+}
