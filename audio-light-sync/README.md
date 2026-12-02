@@ -37,7 +37,7 @@ A second 30-second run with the revised sender showed alternating `PULSE`/`REST`
 
 ## Home Assistant installation or update
 
-The integration has a [single-file offline installer](dist/audio-light-sync-ha-0.1.1-install.sh). After pulling the repository on Windows, upload that one file into Home Assistant's `/config` directory and run `sh /config/audio-light-sync-ha-0.1.1-install.sh` in a terminal that has access to `/config`. Then restart Home Assistant from Settings → System. Existing integration settings and PC pairing are retained, and the previous integration directory is backed up. No GitHub credentials or HA user token are needed for installation. See the [installation details](custom_components/audio_light_sync/README.md#install-or-update-without-copying-component-files).
+The integration has a [single-file offline installer](dist/audio-light-sync-ha-0.1.2-install.sh). After pulling the repository on Windows, upload that one file into Home Assistant's `/config` directory and run `sh /config/audio-light-sync-ha-0.1.2-install.sh` in a terminal that has access to `/config`. Then restart Home Assistant from Settings → System. Existing integration settings and PC pairing are retained, the previous integration directory is backed up, and the blue/red audio brand icon is installed. No GitHub credentials or HA user token are needed for installation. See the [installation details](custom_components/audio_light_sync/README.md#install-or-update-without-copying-component-files).
 
 ## Windows notification-area controller (experimental)
 

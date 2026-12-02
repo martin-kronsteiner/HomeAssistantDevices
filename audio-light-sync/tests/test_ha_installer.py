@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+import struct
 import tempfile
 import unittest
 from pathlib import Path
@@ -28,6 +29,10 @@ class InstallerTest(unittest.TestCase):
             target = config / "custom_components" / "audio_light_sync"
             self.assertTrue((target / "translations" / "de.json").exists())
             self.assertTrue((target / "icons.json").exists())
+            for name, pixels in (("icon.png", 256), ("icon@2x.png", 512)):
+                png = (target / "brand" / name).read_bytes()
+                self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
+                self.assertEqual(struct.unpack(">II", png[16:24]), (pixels, pixels))
             self.assertFalse((target / "__pycache__").exists())
 
             (target / "old_version_file").write_text("old version", encoding="utf-8")

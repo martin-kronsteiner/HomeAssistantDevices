@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Audio Light Sync">
+  <defs>
+    <linearGradient id="sound" x1="150" y1="256" x2="362" y2="256" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#45B9FF"/>
+      <stop offset="0.5" stop-color="#F8FAFC"/>
+      <stop offset="1" stop-color="#FF6760"/>
+    </linearGradient>
+  </defs>
+  <circle cx="256" cy="256" r="181" fill="#182231"/>
+  <path d="M 73 171 A 202 202 0 0 1 439 171" fill="none" stroke="#F04E51" stroke-width="44" stroke-linecap="round"/>
+  <path d="M 439 341 A 202 202 0 0 1 73 341" fill="none" stroke="#28A8F0" stroke-width="44" stroke-linecap="round"/>
+  <g fill="url(#sound)">
+    <rect x="160" y="227" width="30" height="58" rx="15"/>
+    <rect x="200" y="196" width="30" height="120" rx="15"/>
+    <rect x="241" y="166" width="30" height="180" rx="15"/>
+    <rect x="282" y="205" width="30" height="102" rx="15"/>
+    <rect x="322" y="230" width="30" height="52" rx="15"/>
+  </g>
+</svg>

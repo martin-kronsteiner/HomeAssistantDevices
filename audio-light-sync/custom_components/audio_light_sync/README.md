@@ -36,14 +36,14 @@ The complete webhook URL is a secret and must never be committed or logged.
 ## Install or update without copying component files
 
 The repository is currently private. The ready-to-use single-file installer
-is [dist/audio-light-sync-ha-0.1.1-install.sh](../../dist/audio-light-sync-ha-0.1.1-install.sh).
+is [dist/audio-light-sync-ha-0.1.2-install.sh](../../dist/audio-light-sync-ha-0.1.2-install.sh).
 After updating the Windows checkout, transfer **that one file** to Home
 Assistant's `/config` directory, for example with
 the upload action of an already installed file editor. In a terminal with
 access to Home Assistant's `/config` directory, run:
 
 ```sh
-sh /config/audio-light-sync-ha-0.1.1-install.sh
+sh /config/audio-light-sync-ha-0.1.2-install.sh
 ```
 
 The installer checks the bundled archive before changing the installation,
@@ -56,6 +56,9 @@ credentials, package manager, or internet access from Home Assistant.
 Restart Home Assistant in **Settings → System → power icon → Restart Home
 Assistant**. Existing users can then inspect the translated names, Music sync
 icon, and Configuration entities; refresh the browser if labels are cached.
+The integration's local brand icon is included in the installer. It represents
+the blue resting ring, red pulse, and audio waveform; its editable SVG source
+is in [assets](../../assets/audio-light-sync-icon.svg).
 New users add **Audio Light Sync** under **Settings → Devices & services** and
 select their ring light. The PC pairing is described in the first setup steps
 below.
