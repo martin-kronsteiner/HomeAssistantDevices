@@ -13,4 +13,11 @@ This directory is for everything specific to the Amaze Fun ceiling light: Tuya L
 
 Before adding a device definition or dashboard export, remove local keys, passwords, network identifiers, personal identifiers, and site-specific entity IDs where practical. Place portable examples here and document any substitutions needed for another Home Assistant installation.
 
-The device mapping and dashboard have not been imported or independently verified in this repository.
+## Current local Home Assistant templates
+
+- [Helper package](home-assistant/homeoffice_ring_pulse_helpers.yaml): eight input numbers for the bass thresholds and two ring states, plus a script that sets the observed reference values once.
+- [Settings card](home-assistant/homeoffice_ring_pulse_card.yaml): the matching entities card shown in the local dashboard.
+
+These are a snapshot of the current HomeOffice setup, with fixed entity IDs and a manual package/card installation path. The default-setting script overwrites the eight helper values when run. They are not yet a distributable integration. The future integration should create and manage its own controls without requiring users to copy these files.
+
+The Tuya Local device mapping has not been imported or independently verified in this repository.
