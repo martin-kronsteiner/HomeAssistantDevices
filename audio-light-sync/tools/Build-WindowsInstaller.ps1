@@ -22,7 +22,7 @@ $args = @(
     '-m', 'PyInstaller', '--noconfirm', '--clean', '--onedir', '--windowed',
     '--name', 'AudioLightSync', '--distpath', $dist, '--workpath', $work,
     '--specpath', $work, '--contents-directory', '.',
-    '--icon', (Join-Path $icons 'active.ico'),
+    '--icon', (Join-Path $icons 'app.ico'),
     '--add-data', "$($icons);icons", '--collect-all', 'soundcard',
     (Join-Path $project 'companion\app.pyw')
 )

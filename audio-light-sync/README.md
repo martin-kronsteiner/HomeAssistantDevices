@@ -68,9 +68,18 @@ Ein Windows-Build erzeugt eine `AudioLightSync-Setup-<Version>.exe`. Der
 Installer enthält Python, NumPy, SoundCard und das Tray-Programm; Endnutzer
 müssen diese Komponenten nicht einzeln installieren. Er legt
 **Audio Light Sync** und **Audio Light Sync deinstallieren** im Startmenü an.
+Setup und Programmdatei tragen das Audio-Light-Sync-Logo; der Assistent
+verwendet auf deutschsprachigem Windows deutsche Texte.
 Autostart ist bei der Installation optional und lässt sich später im Tray
 umschalten. Die Deinstallation entfernt Programm, Startmenü, Autostart und
 lokale Kopplungsdaten.
+
+Das derzeitige private Test-Setup ist nicht digital signiert. Windows kann
+deshalb **„Unbekannter Herausgeber“** und eine SmartScreen-Warnung anzeigen.
+Das Logo und die Publisher-Angabe in den Dateieigenschaften ersetzen keine
+Code-Signing-Signatur. Vor der öffentlichen Verteilung müssen Setup und
+Programm mit einer vertrauenswürdigen Herausgeberidentität signiert werden;
+auch signierte neue Dateien können zunächst eine Reputationswarnung auslösen.
 
 Nach dem Start im Infobereich **PC koppeln** wählen und die vollständige
 interne HTTPS-Webhook-Adresse einfügen. Sie setzt sich aus der internen

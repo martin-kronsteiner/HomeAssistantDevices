@@ -7,6 +7,10 @@ AppId={{5B30AE20-A4BB-47C4-8E9C-3126CA402E31}
 AppName=Audio Light Sync
 AppVersion={#AppVersion}
 AppPublisher=HomeAssistantDevices
+SetupIconFile=..\companion\icons\app.ico
+WizardSmallImageFile=..\custom_components\audio_light_sync\brand\icon.png
+VersionInfoDescription=Audio Light Sync Setup
+ShowLanguageDialog=no
 DefaultDirName={localappdata}\Programs\AudioLightSync
 DefaultGroupName=Audio Light Sync
 PrivilegesRequired=lowest
@@ -18,21 +22,33 @@ CloseApplications=yes
 UninstallDisplayIcon={app}\AudioLightSync.exe
 ArchitecturesAllowed=x64compatible
 
+[Languages]
+Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "de"; MessagesFile: "compiler:Languages\German.isl"
+
+[CustomMessages]
+en.Autostart=Start with Windows
+de.Autostart=Mit Windows starten
+en.UninstallShortcut=Uninstall Audio Light Sync
+de.UninstallShortcut=Audio Light Sync deinstallieren
+en.Launch=Launch Audio Light Sync
+de.Launch=Audio Light Sync starten
+
 [Tasks]
-Name: autostart; Description: "Mit Windows starten"; Flags: unchecked
+Name: autostart; Description: "{cm:Autostart}"; Flags: unchecked
 
 [Files]
 Source: "..\dist\AudioLightSync\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\Audio Light Sync"; Filename: "{app}\AudioLightSync.exe"
-Name: "{autoprograms}\Audio Light Sync deinstallieren"; Filename: "{uninstallexe}"
+Name: "{autoprograms}\Audio Light Sync"; Filename: "{app}\AudioLightSync.exe"; IconFilename: "{app}\AudioLightSync.exe"
+Name: "{autoprograms}\{cm:UninstallShortcut}"; Filename: "{uninstallexe}"
 
 [Registry]
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "AudioLightSync"; ValueData: """{app}\AudioLightSync.exe"" --start"; Tasks: autostart; Flags: uninsdeletevalue
 
 [Run]
-Filename: "{app}\AudioLightSync.exe"; Description: "Audio Light Sync starten"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\AudioLightSync.exe"; Description: "{cm:Launch}"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{localappdata}\AudioLightSync"
