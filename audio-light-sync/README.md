@@ -37,7 +37,7 @@ A second 30-second run with the revised sender showed alternating `PULSE`/`REST`
 
 ## Windows sign-in startup (experimental)
 
-[The startup runner](companion/startup.pyw) can keep the already paired companion running without a console. It waits for the HA switch and writes a rotating log under the Windows user's `LocalAppData/AudioLightSync`. [The per-user setup script](tools/Set-AudioLightSyncAutostart.ps1) manages only the `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run` entry named `AudioLightSync`; it does not change HA or install Python packages.
+[The startup runner](companion/startup.pyw) can keep the already paired companion running without a console. It waits for the HA switch and writes a rotating log under the Windows user's `LocalAppData/AudioLightSync`. [The per-user setup script](tools/Set-AudioLightSyncAutostart.ps1) manages only the `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` entry named `AudioLightSync`; it does not change HA or install Python packages.
 
 From the `audio-light-sync` directory in PowerShell:
 
