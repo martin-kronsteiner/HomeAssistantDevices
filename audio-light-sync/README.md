@@ -8,6 +8,19 @@ A Windows PC captures its playback through WASAPI loopback, measures the bass le
 
 The useful local controls are noise floor, minimum bass level, AGC trigger and release thresholds, rest/pulse hue, and rest/pulse brightness. Typical trial settings were blue at 10% and red at 100%; these are starting values, not calibrated defaults for every light or audio device.
 
+## Token-free detector module
+
+[companion/bass_detector.py](companion/bass_detector.py) extracts the tested bass threshold and pulse/rest state logic into a local processing module. It accepts PCM windows and current settings, and returns state changes. It does not open a sound device, use the network, authenticate to Home Assistant, or drive a light. The HA helper values convert to detector thresholds through `PulseSettings.from_ha_controls`.
+
+To run the deterministic checks on a PC with NumPy installed:
+
+```powershell
+cd C:\Dev\Repos\HomeAssistantDevices\audio-light-sync
+py -m unittest discover -s tests -v
+```
+
+This checks the signal decision logic only. Live audio capture, transport, configuration delivery, and the Home Assistant integration are the next implementation steps.
+
 ## Proposed publishable design — not implemented
 
 - Package the Windows audio companion so end users do not have to install Python modules by hand. Analyze audio on the PC; do not send raw audio to Home Assistant.
