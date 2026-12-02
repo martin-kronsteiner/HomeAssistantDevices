@@ -1,13 +1,13 @@
 # Protocol v1 draft — PC ↔ Home Assistant
 
-**Draft contract.** The pure [receiver protocol core](../ha_receiver/protocol.py) now validates messages, sequences, session changes, settings responses, and timeout transitions. The Home Assistant webhook adapter and PC transport are not implemented or live-tested yet.
+**Draft contract.** The [receiver protocol and experimental HA adapter](../custom_components/audio_light_sync/) implement the HA side in source form. The adapter has passed simulated service tests but has not been loaded in HA. The Windows webhook sender is not implemented yet.
 
 ## Responsibilities
 
 | Component | Responsibility |
 | --- | --- |
 | Windows companion | Capture local playback, calculate bass, keep pulse/rest state, fetch the current analysis controls, report transitions. Raw audio remains on the PC. |
-| Home Assistant integration | Own the enable switch, thresholds, selected light, colors and brightness; validate incoming events; rate-limit light commands; show connection status. |
+| Home Assistant integration | Own the enable switch, thresholds, selected light, colors and brightness; validate incoming events; rate-limit light commands; restore rest after timeout. Connection status is planned. |
 
 The companion does **not** use a Home Assistant user access token. The proposed transport is a locally restricted HTTPS webhook. Its randomly generated webhook ID is still a **secret that grants limited access** to this one integration. Pairing and storage of that secret must be designed and tested before release.
 
@@ -16,7 +16,7 @@ The companion does **not** use a Home Assistant user access token. The proposed 
 The PC sends a POST to `/api/webhook/<random-id>` over the local LAN using HTTPS with normal certificate and hostname verification. A state report:
 
 ```json
-{"protocol":1,"kind":"state","session":"random-boot-id","sequence":17,"state":"pulse"}
+{"protocol":1,"kind":"state","session":"0123456789abcdef0123456789abcdef","sequence":17,"state":"pulse"}
 ```
 
 A settings poll while idle or disabled:
@@ -54,11 +54,11 @@ The PC validates all numeric values and applies a complete settings snapshot ato
 - If HA is unreachable, the companion continues or pauses local analysis but sends no light commands. The integration must never leave the light in a pulse indefinitely.
 - The integration must allow credential rotation and removal. Do not log full webhook URLs or secrets.
 
-## Validation before implementing the receiver
+## Webhook implementation and remaining validation
 
-Home Assistant documents that a webhook ID is effectively a password and that local-only webhooks accept only local requests. The integration should generate a unique ID and register the handler with `local_only=True`, limiting it to POST. HTTPS certificate verification stays on. A local-only webhook is not a substitute for keeping its ID secret.
+Home Assistant documents that a webhook ID is effectively a password and that local-only webhooks accept only local requests. The adapter generates a unique ID and registers the handler with `local_only=True`, limiting it to POST. HTTPS certificate verification stays on. A local-only webhook is not a substitute for keeping its ID secret.
 
 - [Home Assistant webhook reference](https://www.home-assistant.io/triggers/webhook/)
 - [Home Assistant integration security guide](https://contributors.home-assistant.io/security/guides/integrations/)
 
-Open implementation choices: pairing experience for the packaged Windows companion, secret storage on Windows, and which Home Assistant controls are exposed as entities versus integration options. No installation or runtime behavior is promised by this draft.
+Open implementation choices: pairing experience for the packaged Windows companion, secret storage on Windows, status display, and credential rotation. The current HA code requires a live startup/UI/webhook smoke test before it is treated as working.
