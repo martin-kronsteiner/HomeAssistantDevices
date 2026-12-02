@@ -16,7 +16,7 @@ nicht; er sendet nur `pulse` oder `rest` an einen lokalen HA-Webhook.
   und Farbring den **Ring** wählen. Andere Musik-/Effektmodi der Leuchte vorher
   ausschalten, damit sie HA-Farbbefehle annimmt.
 - Windows-PC mit Audioausgabe über WASAPI. Das Windows-Programm wird separat
-  über das [Windows-Setup](https://github.com/martin-kronsteiner/AudioLightSync/releases/download/0.1.5/AudioLightSync-Setup-0.1.5.exe)
+  über das [Windows-Setup](https://github.com/martin-kronsteiner/HomeAssistantDevices/releases/download/audio-light-sync-windows-v0.1.6/AudioLightSync-Setup-0.1.6.exe)
   installiert.
 
 ## Home Assistant installieren
@@ -56,9 +56,9 @@ der Webhook bleiben erhalten; eine erneute PC-Kopplung ist nicht nötig.
 
 ## Windows installieren und koppeln
 
-1. [AudioLightSync-Setup-0.1.5.exe herunterladen](https://github.com/martin-kronsteiner/AudioLightSync/releases/download/0.1.5/AudioLightSync-Setup-0.1.5.exe)
+1. [AudioLightSync-Setup-0.1.6.exe herunterladen](https://github.com/martin-kronsteiner/HomeAssistantDevices/releases/download/audio-light-sync-windows-v0.1.6/AudioLightSync-Setup-0.1.6.exe)
    und starten. Für spätere Versionen steht die aktuelle Setup-Datei unter
-   [Releases](https://github.com/martin-kronsteiner/AudioLightSync/releases).
+   [Windows-Releases](https://github.com/martin-kronsteiner/HomeAssistantDevices/releases).
    Der Installer bringt die benötigten Python-Komponenten mit und erstellt
    **Audio Light Sync** sowie **Audio Light Sync deinstallieren** im Startmenü.
    „Mit Windows starten“ ist optional und lässt sich später im Infobereich
@@ -74,6 +74,7 @@ der Webhook bleiben erhalten; eine erneute PC-Kopplung ist nicht nötig.
 Das Windows-Setup wurde auf einem PC mit Infobereich, Kopplung und
 Musiksynchronisation geprüft. Der Installer ist derzeit nicht digital
 signiert; Windows kann deshalb „Unbekannter Herausgeber“ anzeigen.
+Die Windows-App und die HA-Integration haben getrennte Versionsnummern.
 
 ## Einstellungen und Fehlerhilfe
 
