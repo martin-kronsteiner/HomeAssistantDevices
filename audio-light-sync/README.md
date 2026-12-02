@@ -27,14 +27,14 @@ py companion/loopback_preview.py --list-devices
 py companion/loopback_preview.py --duration 20
 ```
 
-It prints only `PULSE` and `REST` transitions. It uses the current HA helper reference values as command-line defaults, but it does not read them from HA. It requires the already installed NumPy and soundcard packages. No audio, events, or credentials are sent from this preview. A live test on Windows is still required.
+It prints only `PULSE` and `REST` transitions. It uses the current HA helper reference values as command-line defaults, but it does not read them from HA. It requires the already installed NumPy and soundcard packages. No audio, events, or credentials are sent from this preview. The Windows loopback preview produced clear PULSE/REST transitions on an ASUS PB287Q output on 2026-12-02.
 
-The [HA receiver protocol core](ha_receiver/protocol.py) now validates requests, returns settings, rejects replayed messages, and restores the resting state on timeout. It has no Home Assistant runtime dependency yet. Nine local tests cover the detector and protocol. The Home Assistant webhook adapter and PC transport remain to be implemented; see [the protocol design](docs/protocol-v1.md).
+The [experimental Home Assistant adapter](custom_components/audio_light_sync/) now creates a local-only webhook, one enable switch, and ten control entities. It returns analysis settings to a companion request and drives the selected light on state changes. The [receiver protocol core](custom_components/audio_light_sync/protocol.py) is independently tested. The adapter has only passed isolated tests with simulated HA services, not a live Home Assistant installation. The Windows webhook sender and pairing workflow remain to be built; see [the protocol design](docs/protocol-v1.md).
 
-## Proposed publishable design — not implemented
+## Publication work still open
 
 - Package the Windows audio companion so end users do not have to install Python modules by hand. Analyze audio on the PC; do not send raw audio to Home Assistant.
-- Provide a Home Assistant integration for pairing, controls, status, and light selection.
+- Validate and package the HA integration for pairing, status, controls, and light selection in a running HA installation.
 - Give the PC a narrowly scoped pairing credential, not a Home Assistant user token. The PC reports a pulse or rest event outbound over the local network; Home Assistant applies the chosen colors and brightness to the selected light.
 - Keep audio and trigger settings editable from Home Assistant and synchronize the values that the PC needs to analyze audio.
 - Handle disconnects, startup, re-pairing, and credential rotation in the implementation.
@@ -44,7 +44,7 @@ The transport, pairing contract, package format, and supported Home Assistant in
 ## Initial behavior to retain
 
 - Audio source: Windows playback loopback, with input-device selection as a future option.
-- Bass analysis: short windows and adaptive gain over roughly 1–2 seconds; noise gate, logarithmic response, fast attack, slower decay, and separate on/off thresholds.
+- Bass analysis: short windows and adaptive gain over roughly 1–2 seconds; noise gate, fast attack, slower decay, and separate on/off thresholds. A logarithmic mapping remains an option to evaluate; it is not in the current binary detector.
 - Limit processing and light updates independently. The observed prototype uses short audio windows and caps light commands; the light's own response time is the practical limit.
 - Binary pulse/rest output. Allow Home Assistant users to set thresholds and both colors/brightness levels.
 
