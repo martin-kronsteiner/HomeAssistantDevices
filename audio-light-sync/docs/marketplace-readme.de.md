@@ -1,0 +1,77 @@
+# Audio Light Sync
+
+Audio Light Sync lässt eine farbfähige Home-Assistant-Leuchte auf den Bass der
+Wiedergabe eines Windows-PCs reagieren. Zwischen Impulsen leuchtet sie in einer
+Ruhefarbe, bei einem Bassimpuls in einer zweiten Farbe. Standardmäßig sind das
+Blau mit 10 % und Rot mit 100 % Helligkeit. Die Schwellwerte und beide Farben
+lassen sich am Gerät in Home Assistant einstellen. Audiodaten verlassen den PC
+nicht; er sendet nur `pulse` oder `rest` an einen lokalen HA-Webhook.
+
+## Voraussetzungen
+
+- Home Assistant 2026.11 oder neuer mit Marketplace; der PC und HA müssen sich
+  im lokalen Netzwerk erreichen können.
+- Die zu steuernde Leuchte ist in HA bereits als `light.*` vorhanden und
+  unterstützt Farben und Helligkeit. Bei einer Leuchte mit getrenntem Hauptlicht
+  und Farbring den **Ring** wählen. Andere Musik-/Effektmodi der Leuchte vorher
+  ausschalten, damit sie HA-Farbbefehle annimmt.
+- Windows-PC mit Audioausgabe über WASAPI. Für den PC ist der separate Windows
+  Installer aus der zugehörigen Version erforderlich.
+
+## Home Assistant installieren
+
+1. **Einstellungen → Marketplace → Benutzerdefinierte Repositories** öffnen,
+   die öffentliche GitHub-Adresse dieses Integrations-Repositories als Typ
+   **Integration** eintragen und **Installieren** wählen.
+2. Beim ersten Hinzufügen unter **Einstellungen → Geräte & Dienste → Integration
+   hinzufügen → Audio Light Sync** die farbfähige Ziel-Leuchte wählen.
+3. Die neue **Musiksynchronisation** zunächst ausgeschaltet lassen. Unter
+   **Konfigurieren** wird der geheime Kopplungspfad für den PC angezeigt.
+   Die vollständige Webhook-Adresse besteht aus der internen HTTPS-Adresse
+   von HA und diesem Pfad. Sie ist ein Geheimnis und gehört weder in Issues
+   noch in Bildschirmfotos.
+
+Bei einem Update der Integration fordert HA gegebenenfalls einen Neustart an.
+Bestehende Einstellungen und die PC-Kopplung bleiben erhalten.
+
+### Ziel-Leuchte später ändern
+
+Im Menü des **Integrationseintrags** **Neu konfigurieren** wählen und eine
+andere farbfähige `light.*`-Entität auswählen. Der Eintrag, seine Regler und
+der Webhook bleiben erhalten; eine erneute PC-Kopplung ist nicht nötig.
+
+## Windows installieren und koppeln
+
+1. Den zur Version gehörenden `AudioLightSync-Setup-<Version>.exe` starten.
+   Der Installer bringt die benötigten Python-Komponenten mit und erstellt
+   **Audio Light Sync** sowie **Audio Light Sync deinstallieren** im Startmenü.
+   „Mit Windows starten“ ist optional und lässt sich später im Infobereich
+   umstellen.
+2. **Audio Light Sync** im Startmenü öffnen und im Infobereich auf das Symbol
+   rechtsklicken → **PC koppeln**. Die vollständige lokale HTTPS-Webhook-Adresse
+   aus HA einfügen. Bei einer älteren vertrauenswürdigen lokalen CA kann die
+   entsprechende Option nötig sein. Es wird kein HA-Benutzer-Token benötigt.
+3. Im Infobereich **Starten** wählen und in HA den Schalter
+   **Musiksynchronisation** einschalten. **Stoppen** beendet die Audioanalyse,
+   der HA-Schalter pausiert sie, während das PC-Programm weiterläuft.
+
+Der Windows-Installer ist derzeit als reproduzierbarer Build vorbereitet;
+ein auf Windows erzeugtes Setup benötigt vor der Veröffentlichung noch einen
+End-to-End-Test. Bis dahin steht der getestete Python-Quellweg im
+[Entwicklungsrepository](https://github.com/martin-kronsteiner/HomeAssistantDevices/tree/main/audio-light-sync).
+
+## Einstellungen und Fehlerhilfe
+
+Die Regler für Rauschgrenze, Bass-Mindestpegel, AGC, Impulsdauer, Farbton und
+Helligkeit stehen auf der Geräteseite unter **Konfiguration**. Höhere
+Rauschgrenze und höherer Bass-Mindestpegel vermindern Fehlauslösungen;
+„Impuls ab AGC“ muss über „Ruhe unter AGC“ liegen. Der PC übernimmt Änderungen
+während der Wiedergabe. Die [ausführliche Reglerhilfe](https://github.com/martin-kronsteiner/HomeAssistantDevices/blob/main/audio-light-sync/docs/controls.de.md)
+erklärt jeden Wert.
+
+Wenn keine Lichtreaktion sichtbar ist: den PC-Status im Infobereich,
+den HA-Schalter und die ausgewählte Ring-Entität prüfen. Das Windows-Programm
+wartet bei ausgeschaltetem HA-Schalter auf Freigabe. Für die Kopplung muss
+der PC die interne HTTPS-Adresse von HA erreichen und deren Zertifikat
+akzeptieren. Bei einer Deinstallation unter Windows werden Programm,
+Startmenüeinträge, Autostart und lokale Kopplung entfernt.

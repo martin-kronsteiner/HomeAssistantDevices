@@ -5,15 +5,21 @@
         "title": "Audio Light Sync",
         "description": "Wähle die Leuchte, die auf die Bassimpulse vom PC reagieren soll.",
         "data": {"light_entity": "Leuchte"}
+      },
+      "reconfigure": {
+        "title": "Gesteuerte Leuchte ändern",
+        "description": "Wähle eine farbfähige Leuchte. Die PC-Kopplung und alle Einstellungen bleiben erhalten.",
+        "data": {"light_entity": "Leuchte"}
       }
     },
+    "error": {"color_required": "Wähle eine verfügbare Leuchte mit Farbsteuerung."},
     "abort": {"single_instance_allowed": "Es wird derzeit nur ein Audio-PC unterstützt."}
   },
   "options": {
     "step": {
       "init": {
         "title": "PC koppeln",
-        "description": "Kopplungspfad: {webhook_path}. Hänge diesen Pfad an die interne HTTPS-Adresse von Home Assistant an. Behandle die vollständige Adresse als Geheimnis. Zum Wechseln der Leuchte muss diese Vorschau-Integration entfernt und neu eingerichtet werden."
+        "description": "Kopplungspfad: {webhook_path}. Hänge diesen Pfad an die interne HTTPS-Adresse von Home Assistant an. Behandle die vollständige Adresse als Geheimnis. Zum Wechseln der Leuchte wähle im Menü des Integrationseintrags ‚Neu konfigurieren‘."
       }
     }
   },

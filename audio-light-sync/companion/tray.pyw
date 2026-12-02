@@ -64,7 +64,7 @@ WM_COMMAND = 0x0111
 WM_DESTROY = 0x0002
 WM_RBUTTONUP = 0x0205
 WM_LBUTTONDBLCLK = 0x0203
-ID_START, ID_STOP, ID_AUTOSTART, ID_EXIT = 101, 102, 103, 104
+ID_START, ID_STOP, ID_AUTOSTART, ID_EXIT, ID_PAIR = 101, 102, 103, 104, 105
 NIM_ADD, NIM_MODIFY, NIM_DELETE = 0, 1, 2
 NIF_MESSAGE, NIF_ICON, NIF_TIP = 1, 2, 4
 MF_STRING, MF_GRAYED, MF_SEPARATOR, MF_CHECKED = 0, 1, 0x800, 8
@@ -87,6 +87,8 @@ def launcher_path():
 
 
 def startup_command():
+    if getattr(sys, "frozen", False):
+        return f'"{Path(sys.executable).resolve()}" --start'
     return f'"{launcher_path()}" "{Path(__file__).resolve()}" --start'
 
 
@@ -281,12 +283,17 @@ class Tray:
         if self.process:
             return
         if not (self.local_dir / "pairing.json").is_file():
-            self._error("Kopplung fehlt. Zuerst einmal 'py companion/live.py --pair' ausführen.")
+            if getattr(sys, "frozen", False):
+                self._pair()
+            else:
+                self._error("Kopplung fehlt. Zuerst einmal 'py companion/live.py --pair' ausführen.")
             return
-        runner = Path(__file__).with_name("startup.pyw")
+        frozen = getattr(sys, "frozen", False)
+        runner = Path(sys.executable).resolve() if frozen else Path(__file__).with_name("startup.pyw")
+        command = [str(runner), "--worker"] if frozen else [str(pythonw_path()), str(runner)]
         try:
             self.process = subprocess.Popen(
-                [str(pythonw_path()), str(runner)], cwd=str(runner.parent),
+                command, cwd=str(runner.parent),
                 stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW,
             )
@@ -296,6 +303,16 @@ class Tray:
         self.last_state = None
         self.exit_error = False
         self._refresh()
+
+    def _pair(self):
+        if not getattr(sys, "frozen", False):
+            self._error("Zum Koppeln 'py companion/live.py --pair' ausführen.")
+            return
+        try:
+            subprocess.Popen([str(Path(sys.executable).resolve()), "--pair"],
+                             creationflags=subprocess.CREATE_NO_WINDOW)
+        except OSError as exc:
+            self._error(str(exc))
 
     def _stop(self):
         self.start_at = None
@@ -327,6 +344,9 @@ class Tray:
             menu, MF_STRING | (MF_GRAYED if not self.process and not self.start_at else 0),
             ID_STOP, "Stoppen")
         self.user32.AppendMenuW(menu, MF_SEPARATOR, 0, None)
+        if getattr(sys, "frozen", False):
+            self.user32.AppendMenuW(menu, MF_STRING, ID_PAIR, "PC koppeln …")
+            self.user32.AppendMenuW(menu, MF_SEPARATOR, 0, None)
         try:
             checked = autostart_value() == startup_command()
         except OSError:
@@ -364,6 +384,8 @@ class Tray:
                     set_autostart(autostart_value() != startup_command())
                 except (OSError, RuntimeError) as exc:
                     self._error(str(exc))
+            elif command == ID_PAIR:
+                self._pair()
             elif command == ID_EXIT:
                 self.close_after_stop = True
                 if self.process:

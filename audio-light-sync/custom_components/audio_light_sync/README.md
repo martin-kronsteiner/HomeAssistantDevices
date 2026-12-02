@@ -36,14 +36,14 @@ The complete webhook URL is a secret and must never be committed or logged.
 ## Install or update without copying component files
 
 The repository is currently private. The ready-to-use single-file installer
-is [dist/audio-light-sync-ha-0.1.2-install.sh](../../dist/audio-light-sync-ha-0.1.2-install.sh).
+is [dist/audio-light-sync-ha-0.1.3-install.sh](../../dist/audio-light-sync-ha-0.1.3-install.sh).
 After updating the Windows checkout, transfer **that one file** to Home
 Assistant's `/config` directory, for example with
 the upload action of an already installed file editor. In a terminal with
 access to Home Assistant's `/config` directory, run:
 
 ```sh
-sh /config/audio-light-sync-ha-0.1.2-install.sh
+sh /config/audio-light-sync-ha-0.1.3-install.sh
 ```
 
 The installer checks the bundled archive before changing the installation,
@@ -81,4 +81,5 @@ Maintainers regenerate it after integration changes with
    control of the same ring.
 
 The live audio-to-light path was verified against HA Core 2026.10.4. The
-translation, entity-category, and icon update still needs a live UI check.
+translation, entity-category, and icon update was verified on HA Core 2026.11.3.
+The new reconfigure flow and packaged Windows installer still need live checks.

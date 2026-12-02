@@ -1,0 +1,35 @@
+name: Audio Light Sync Windows installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'audio-light-sync/companion/**'
+      - 'audio-light-sync/tools/Build-WindowsInstaller.ps1'
+      - 'audio-light-sync/tools/AudioLightSync.iss'
+      - 'audio-light-sync/custom_components/audio_light_sync/manifest.json'
+      - '.github/workflows/audio-light-sync-windows.yml'
+    tags:
+      - 'audio-light-sync-v*'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+      - name: Build bundled installer
+        shell: pwsh
+        run: ./audio-light-sync/tools/Build-WindowsInstaller.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AudioLightSync-Windows-Setup
+          path: audio-light-sync/dist/windows/AudioLightSync-Setup-*.exe
+          if-no-files-found: error
