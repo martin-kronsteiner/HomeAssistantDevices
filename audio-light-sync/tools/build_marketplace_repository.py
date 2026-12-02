@@ -42,6 +42,7 @@ def build(destination: Path, repository: str | None = None) -> Path:
         (component / "manifest.json").write_text(
             json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     shutil.copyfile(PROJECT / "docs" / "marketplace-readme.de.md", destination / "README.md")
+    shutil.copyfile(PROJECT.parent / "LICENSE", destination / "LICENSE")
     (destination / "docs").mkdir()
     shutil.copyfile(PROJECT / "docs" / "controls.de.md", destination / "docs" / "controls.de.md")
     for language in ("de", "en"):

@@ -15,14 +15,15 @@ nicht; er sendet nur `pulse` oder `rest` an einen lokalen HA-Webhook.
   unterstützt Farben und Helligkeit. Bei einer Leuchte mit getrenntem Hauptlicht
   und Farbring den **Ring** wählen. Andere Musik-/Effektmodi der Leuchte vorher
   ausschalten, damit sie HA-Farbbefehle annimmt.
-- Windows-PC mit Audioausgabe über WASAPI. Für den PC ist der separate Windows
-  Installer aus der zugehörigen Version erforderlich.
+- Windows-PC mit Audioausgabe über WASAPI. Das Windows-Programm wird separat
+  aus dem [Quell-Repository](https://github.com/martin-kronsteiner/HomeAssistantDevices/tree/main/audio-light-sync)
+  installiert.
 
 ## Home Assistant installieren
 
-1. **Einstellungen → Marketplace → Benutzerdefinierte Repositories** öffnen,
-   die öffentliche GitHub-Adresse dieses Integrations-Repositories als Typ
-   **Integration** eintragen und **Installieren** wählen.
+1. **Einstellungen → Marketplace → Von Link hinzufügen** öffnen,
+   `https://github.com/martin-kronsteiner/AudioLightSync` eintragen und
+   **Hinzufügen** wählen. Das Repository öffnen und **Installieren** wählen.
 2. Beim ersten Hinzufügen unter **Einstellungen → Geräte & Dienste → Integration
    hinzufügen → Audio Light Sync** die farbfähige Ziel-Leuchte wählen.
 3. Die neue **Musiksynchronisation** zunächst ausgeschaltet lassen. Unter
@@ -67,9 +68,9 @@ der Webhook bleiben erhalten; eine erneute PC-Kopplung ist nicht nötig.
    **Musiksynchronisation** einschalten. **Stoppen** beendet die Audioanalyse,
    der HA-Schalter pausiert sie, während das PC-Programm weiterläuft.
 
-Ein Setup wurde auf Windows über GitHub Actions gebaut; es benötigt vor der
-Veröffentlichung noch einen End-to-End-Test auf einem PC. Die aktuelle
-Testversion wird im privaten Entwicklungsrepository gepflegt.
+Das Windows-Setup wurde auf einem PC mit Infobereich, Kopplung und
+Musiksynchronisation geprüft. Der Installer ist derzeit nicht digital
+signiert; Windows kann deshalb „Unbekannter Herausgeber“ anzeigen.
 
 ## Einstellungen und Fehlerhilfe
 

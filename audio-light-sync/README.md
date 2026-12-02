@@ -9,6 +9,8 @@ werden nicht übertragen; ein HA-Benutzer-Token wird am PC nicht benötigt.
 Der HomeOffice-Test mit dem Ring der Amaze-Fun-Deckenleuchte ist erfolgreich.
 Die manuell installierte HA-Version 0.1.2 einschließlich Logo,
 Übersetzungen und Musiksynchronisation wurde am 2. Dezember 2026 geprüft.
+Version 0.1.4 ergänzt die integrierte Dashboard-Karte und wird über das
+separate Marketplace-Repository bereitgestellt.
 
 ## Bedienung
 
@@ -45,29 +47,28 @@ Einrichtungsdialog weiße bzw. nicht farbfähige Leuchten zurück. Im Menü des
 Integrationseintrags kann die Ziel-Leuchte später mit **Neu konfigurieren**
 gewechselt werden; PC-Kopplung und Regler bleiben erhalten.
 
-## Installation: vorgesehener Veröffentlichungsweg
+## Home Assistant über den Marketplace installieren
 
-Home Assistant 2026.11 und neuer hat einen eingebauten Marketplace. Dort soll
-man künftig die **öffentliche URL des Audio-Light-Sync-Installations-Repositories**
-als benutzerdefiniertes Repository vom Typ *Integration* hinzufügen und
-**Installieren** wählen. Anschließend unter **Geräte & Dienste → Integration
+Home Assistant 2026.11 und neuer hat einen eingebauten Marketplace. Unter
+**Einstellungen → Marketplace → Von Link hinzufügen** die öffentliche URL
+`https://github.com/martin-kronsteiner/AudioLightSync` hinzufügen, das
+Repository öffnen und **Installieren** wählen. Anschließend unter
+**Geräte & Dienste → Integration
 hinzufügen → Audio Light Sync** die Ziel-Leuchte wählen. Die vollständige
 [Anleitung für Endnutzer](docs/marketplace-readme.de.md) ist Bestandteil des
 vorbereiteten Marketplace-Pakets.
 
-**Derzeit ist das Quell-Repository HomeAssistantDevices privat.** Der
-Marketplace kann private Repositories nicht installieren. Für das später
-öffentliche Installations-Repository wird aus diesem Projekt ein Paket mit
+Für das öffentliche Installations-Repository wird aus diesem Projekt ein Paket mit
 genau einer Integration in der geforderten Stammstruktur erzeugt:
 
 ```powershell
-py tools/build_marketplace_repository.py --repository OWNER/INSTALLATIONSREPO
+py tools/build_marketplace_repository.py --repository martin-kronsteiner/AudioLightSync
 ```
 
 Das Ergebnis liegt in `dist/marketplace-repository/` mit `hacs.json`, README
 und `custom_components/audio_light_sync/`. Das Sammel-Repository bleibt die
-Quelle für mehrere Geräte; das einzelne Installations-Repository wird erst
-zur Veröffentlichung aus diesem Stand bestückt. `--repository` setzt die
+Quelle für mehrere Geräte; das einzelne Installations-Repository enthält nur
+die HA-Integration. `--repository` setzt die
 Dokumentations- und Issue-Links auf dieses öffentliche Repository. Die bestehende
 [Offline-Installationsdatei](dist/audio-light-sync-ha-0.1.4-install.sh) bleibt
 für Entwicklung und Wiederherstellung erhalten, ist aber nicht der geplante
@@ -85,12 +86,12 @@ Autostart ist bei der Installation optional und lässt sich später im Tray
 umschalten. Die Deinstallation entfernt Programm, Startmenü, Autostart und
 lokale Kopplungsdaten.
 
-Das derzeitige private Test-Setup ist nicht digital signiert. Windows kann
+Das derzeitige Setup ist nicht digital signiert. Windows kann
 deshalb **„Unbekannter Herausgeber“** und eine SmartScreen-Warnung anzeigen.
 Das Logo und die Publisher-Angabe in den Dateieigenschaften ersetzen keine
-Code-Signing-Signatur. Vor der öffentlichen Verteilung müssen Setup und
-Programm mit einer vertrauenswürdigen Herausgeberidentität signiert werden;
-auch signierte neue Dateien können zunächst eine Reputationswarnung auslösen.
+Code-Signing-Signatur. Für eine Anzeige des verifizierten Herausgebers müssen
+Setup und Programm mit einer vertrauenswürdigen Herausgeberidentität signiert
+werden; auch signierte neue Dateien können zunächst eine Reputationswarnung auslösen.
 
 Nach dem Start im Infobereich **PC koppeln** wählen und die vollständige
 interne HTTPS-Webhook-Adresse einfügen. Sie setzt sich aus der internen
@@ -100,10 +101,8 @@ in Screenshots, Logs oder Issues. Auf Systemen mit einer älteren lokalen CA
 kann die entsprechende Option im Kopplungsfenster notwendig sein.
 
 Das Windows-Setup wird im [GitHub-Actions-Workflow](../.github/workflows/audio-light-sync-windows.yml)
-gebaut. Der erste Windows-Build erzeugte ein privates Setup-Artefakt.
-Vor einer Veröffentlichung ist noch ein End-to-End-Test des erzeugten
-Setups auf einem Windows-PC erforderlich. Für Entwickler mit Python gilt
-bis dahin der getestete Quellweg:
+gebaut. Das Setup wurde auf einem Windows-PC mit Kopplung, Tray und Start/Stop
+geprüft. Für Entwickler mit Python gibt es weiterhin den Quellweg:
 
 ```powershell
 py companion/live.py --pair --legacy-ca

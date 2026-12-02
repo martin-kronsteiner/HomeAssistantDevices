@@ -1,20 +1,34 @@
 # HomeAssistantDevices
 
-Private development repository for Home Assistant device configurations, integrations, dashboards, automations, and companion tools.
+Home-Assistant-Geräte, Konfigurationen, Integrationen, Dashboards und
+Begleitprogramme. Gerätespezifische Dateien und wiederverwendbare Software
+sind getrennt abgelegt.
 
-## Areas
+## Projekte
 
-- [Amaze Fun ceiling light](devices/amaze-fun-ceiling-light/): device-specific mapping, dashboard, and operating notes.
-- [Audio light sync](audio-light-sync/): reusable audio-reactive lighting project with a Windows audio companion and a Home Assistant integration.
+- [Amaze-Fun-Deckenleuchte](devices/amaze-fun-ceiling-light/): Zuordnung,
+  Ringsteuerung und Home-Assistant-Beispiele.
+- [Audio Light Sync](audio-light-sync/): Windows-Audioanalyse und Integration
+  für farbfähige Leuchten. Ein/Aus, Schwellen, Farben und Helligkeiten sind
+  in Home Assistant einstellbar. Der PC sendet keine Audiodaten und braucht
+  keinen HA-Benutzer-Token.
 
-## Current status
+## Audio Light Sync installieren
 
-[Audio Light Sync](audio-light-sync/README.md) is verified on the HomeOffice ceiling-light ring through HA integration version 0.1.2. The current source version 0.1.3 adds a color-capable target check and a way to reconfigure the light while keeping the PC pairing.
+Für Home Assistant 2026.11 und neuer das separate
+[AudioLightSync-Installations-Repository](https://github.com/martin-kronsteiner/AudioLightSync)
+unter **Einstellungen → Marketplace → Von Link hinzufügen** eintragen, dann
+das Repository öffnen und **Installieren** wählen. Das Windows-Programm und
+die Entwicklungsquellen liegen unter [audio-light-sync/](audio-light-sync/).
+Die [Anleitung](audio-light-sync/README.md) beschreibt Einrichtung, Kopplung,
+Bedienung und bekannte Grenzen.
 
-The Windows setup builds on GitHub Actions and includes its runtime dependencies, start-menu entries, optional autostart, and uninstall. A real Windows installation test is still pending. The Marketplace repository package can be generated from this monorepo, but the Marketplace requires a separate public installation repository; this source repository remains private for now. See the [function and installation guide](audio-light-sync/README.md).
+Das Sammel-Repository selbst hat mehrere Projekte und ist daher keine
+installierbare Marketplace-Integration. Die Einzelintegration entsteht aus
+`audio-light-sync/tools/build_marketplace_repository.py`.
 
-## Repository hygiene
+## Mitwirken
 
-Never commit Home Assistant tokens, Tuya local keys, MQTT credentials, unredacted diagnostics, or device exports that contain secrets. Use sanitized examples and fixtures. Device-specific files and reusable integration code have separate directories.
-
-No publication license has been selected yet.
+Bitte keine Home-Assistant-Tokens, Webhook-Adressen, Tuya-Schlüssel,
+MQTT-Zugangsdaten oder unbearbeitete Geräteexporte in Issues oder Commits
+veröffentlichen. Der Quellcode steht unter [GPL-3.0](LICENSE).
