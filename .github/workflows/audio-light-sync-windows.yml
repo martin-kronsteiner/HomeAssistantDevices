@@ -36,6 +36,20 @@ jobs:
           $process = Start-Process -FilePath $exe -ArgumentList @('--self-check', $report) -Wait -PassThru
           if (Test-Path -LiteralPath $report) { Get-Content -LiteralPath $report }
           if ($process.ExitCode -ne 0) { throw "Bundled companion self-check failed: $($process.ExitCode)" }
+      - name: Smoke installer and uninstaller
+        shell: pwsh
+        run: |
+          $setup = (Resolve-Path ./audio-light-sync/dist/windows/AudioLightSync-Setup-*.exe).Path
+          $target = Join-Path $env:LOCALAPPDATA 'Programs\AudioLightSync'
+          $installed = Join-Path $target 'AudioLightSync.exe'
+          $install = Start-Process -FilePath $setup -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "Installer failed: $($install.ExitCode)" }
+          if (-not (Test-Path -LiteralPath $installed)) { throw 'Installed application is missing.' }
+          $uninstaller = Join-Path $target 'unins000.exe'
+          if (-not (Test-Path -LiteralPath $uninstaller)) { throw 'Uninstaller is missing.' }
+          $remove = Start-Process -FilePath $uninstaller -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Wait -PassThru
+          if ($remove.ExitCode -ne 0) { throw "Uninstaller failed: $($remove.ExitCode)" }
+          if (Test-Path -LiteralPath $installed) { throw 'Application remains after uninstall.' }
       - uses: actions/upload-artifact@v4
         with:
           name: AudioLightSync-Windows-Setup
