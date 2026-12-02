@@ -1,0 +1,250 @@
+"""Windows loopback -> local HA webhook, without a Home Assistant user token.
+
+One-time pairing: py companion/live.py --pair [--legacy-ca]
+Normal use:       py companion/live.py
+"""
+
+import argparse
+import getpass
+import json
+import math
+import os
+from pathlib import Path
+import secrets
+import sys
+import tempfile
+import threading
+import time
+from urllib.error import HTTPError, URLError
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from bass_detector import BassPulseDetector, PulseSettings  # noqa: E402
+from webhook_client import WebhookClient, validate_webhook_url  # noqa: E402
+
+
+POLL_INTERVAL = 2.0
+STATE_GAP = 0.25
+
+
+def pairing_path():
+    base = os.environ.get("LOCALAPPDATA")
+    if not base:
+        raise RuntimeError("LOCALAPPDATA is missing; this companion needs Windows")
+    return Path(base) / "AudioLightSync" / "pairing.json"
+
+
+def save_pairing(url, legacy_ca):
+    path = pairing_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps({"version": 1,
+                          "url": validate_webhook_url(url),
+                          "legacy_ca": bool(legacy_ca)}).encode("utf-8")
+    fd, temporary = tempfile.mkstemp(prefix=".pair-", dir=path.parent)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(payload)
+        os.chmod(temporary, 0o600)
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def load_pairing():
+    path = pairing_path()
+    with path.open("r", encoding="utf-8") as stream:
+        data = json.load(stream)
+    if (type(data) is not dict or data.get("version") != 1
+            or type(data.get("legacy_ca")) is not bool):
+        raise ValueError("Invalid local pairing file")
+    return validate_webhook_url(data["url"]), data["legacy_ca"]
+
+
+class StateWorker:
+    """Send the latest state on a separate thread; never backlog audio events."""
+
+    def __init__(self, client):
+        self.client = client
+        self.condition = threading.Condition()
+        self.enabled = False
+        self.connected = False
+        self.settings = PulseSettings()
+        self.version = -1
+        self.pending = None
+        self.closing = False
+        self.last_sent = None
+        self.session = secrets.token_hex(16)
+        self.sequence = 0
+        self.thread = threading.Thread(target=self._run, daemon=True)
+
+    def start(self):
+        self.thread.start()
+
+    def snapshot(self):
+        with self.condition:
+            return self.enabled and self.connected, self.settings, self.version
+
+    def submit(self, state):
+        if state not in ("pulse", "rest"):
+            raise ValueError("Invalid state")
+        with self.condition:
+            if not self.closing:
+                self.pending = state
+                self.condition.notify()
+
+    def stop(self):
+        with self.condition:
+            self.closing = True
+            # Never send a queued pulse as the final command.
+            self.pending = "rest" if self.connected and self.enabled else None
+            self.condition.notify()
+        self.thread.join(timeout=3.5)
+
+    def _run(self):
+        last_state_at = float("-inf")
+        next_poll = 0.0
+        warned = False
+        while True:
+            with self.condition:
+                now = time.monotonic()
+                if self.closing and self.pending is None:
+                    return
+                can_send = self.pending is not None and now - last_state_at >= STATE_GAP
+                if can_send:
+                    state = self.pending
+                    self.pending = None
+                    kind = "state"
+                elif not self.closing and now >= next_poll:
+                    state = None
+                    kind = "poll"
+                else:
+                    wait = max(0.001, STATE_GAP - (now - last_state_at)) if self.pending else 10.0
+                    if not self.closing:
+                        wait = min(wait, max(0.001, next_poll - now))
+                    self.condition.wait(timeout=wait)
+                    continue
+                message = {"protocol": 1, "kind": kind,
+                           "session": self.session, "sequence": self.sequence}
+                self.sequence += 1
+                if state is not None:
+                    message["state"] = state
+            try:
+                enabled, version, settings = self.client.post(message)
+            except (HTTPError, URLError, OSError, ValueError, KeyError) as exc:
+                with self.condition:
+                    self.enabled = False
+                    self.connected = False
+                    self.pending = None
+                    self.last_sent = None
+                    self.session = secrets.token_hex(16)
+                    self.sequence = 0
+                    next_poll = time.monotonic() + POLL_INTERVAL
+                    if self.closing:
+                        return
+                if not warned:
+                    print(f"HA connection or settings unavailable: {exc}", flush=True)
+                    warned = True
+                continue
+            with self.condition:
+                self.enabled = enabled
+                self.connected = True
+                if version != self.version:
+                    self.settings = settings
+                    self.version = version
+                if kind == "state":
+                    last_state_at = time.monotonic()
+                    self.last_sent = state if enabled else None
+                    if enabled:
+                        print(f"Ring {state.upper()}", flush=True)
+                next_poll = time.monotonic() + POLL_INTERVAL
+                if self.closing:
+                    return
+            if warned:
+                print("HA connection restored.", flush=True)
+                warned = False
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pair", action="store_true", help="save one scoped webhook URL")
+    parser.add_argument("--forget-pairing", action="store_true")
+    parser.add_argument("--legacy-ca", action="store_true",
+                        help="relax only strict X.509 mode for an older trusted local CA")
+    parser.add_argument("--list-devices", action="store_true")
+    parser.add_argument("--speaker", help="playback device; default: Windows default")
+    parser.add_argument("--duration", type=float, default=0,
+                        help="seconds; 0 means run until Ctrl+C")
+    args = parser.parse_args(argv)
+    if not math.isfinite(args.duration) or args.duration < 0:
+        parser.error("--duration must be finite and nonnegative")
+    if args.pair and args.forget_pairing:
+        parser.error("Choose --pair or --forget-pairing")
+    if args.forget_pairing:
+        pairing_path().unlink(missing_ok=True)
+        print("Local pairing removed.")
+        return
+    if args.pair:
+        url = getpass.getpass("Local HA webhook URL (hidden): ").strip()
+        client = WebhookClient(url, legacy_ca=args.legacy_ca)
+        client.post({"protocol": 1, "kind": "poll",
+                     "session": secrets.token_hex(16), "sequence": 0})
+        save_pairing(url, args.legacy_ca)
+        print("Paired. The scoped URL was saved for this Windows user.")
+        return
+
+    try:
+        import soundcard as sc
+    except ImportError:
+        parser.exit(2, "Missing soundcard; install numpy and soundcard first.\n")
+    if args.list_devices:
+        for speaker in sc.all_speakers():
+            print(speaker.name)
+        return
+    try:
+        url, legacy_ca = load_pairing()
+    except (OSError, KeyError, ValueError) as exc:
+        parser.exit(2, f"Pairing unavailable: {exc}. Use --pair once.\n")
+    client = WebhookClient(url, legacy_ca=legacy_ca)
+    speaker = sc.get_speaker(args.speaker) if args.speaker else sc.default_speaker()
+    if speaker is None:
+        parser.exit(2, "No playback device found.\n")
+    loopback = sc.get_microphone(speaker.id, include_loopback=True)
+    if loopback is None or not loopback.isloopback or loopback.channels < 2:
+        parser.exit(2, "The selected output has no stereo WASAPI loopback.\n")
+
+    worker = StateWorker(client)
+    worker.start()
+    deadline = time.monotonic() + args.duration if args.duration else None
+    print(f"Loopback: {speaker.name}; waiting for the HA Music sync switch.",
+          flush=True)
+    try:
+        while deadline is None or time.monotonic() < deadline:
+            enabled, settings, version = worker.snapshot()
+            if not enabled:
+                time.sleep(0.1)
+                continue
+            detector = BassPulseDetector(settings)
+            current_version = version
+            print("Music sync enabled in HA.", flush=True)
+            with loopback.recorder(samplerate=48000, channels=[0, 1],
+                                   blocksize=4800) as recorder:
+                while deadline is None or time.monotonic() < deadline:
+                    enabled, settings, version = worker.snapshot()
+                    if not enabled:
+                        break
+                    if version != current_version:
+                        detector.set_settings(settings)
+                        current_version = version
+                    samples = recorder.record(numframes=48000 // 20)
+                    event = detector.process(samples, 48000, time.monotonic())
+                    if event is not None:
+                        worker.submit(event)
+            print("Music sync paused by HA or connection loss.", flush=True)
+    except KeyboardInterrupt:
+        print("Stopped.")
+    finally:
+        worker.stop()
+
+
+if __name__ == "__main__":
+    main()
