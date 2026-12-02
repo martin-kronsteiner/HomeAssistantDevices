@@ -1,6 +1,6 @@
 # Protocol v1 draft — PC ↔ Home Assistant
 
-**Draft contract.** The [receiver protocol and experimental HA adapter](../custom_components/audio_light_sync/) implement the HA side in source form. The adapter has passed simulated service tests but has not been loaded in HA. The Windows webhook sender is not implemented yet.
+**Draft contract.** The [receiver protocol and experimental HA adapter](../custom_components/audio_light_sync/) implement the HA side in source form. The adapter has passed simulated service tests but has not been loaded in HA. The [Windows sender](../companion/live.py) is implemented in source form and tested with a fake HA response; the end-to-end live flow remains untested.
 
 ## Responsibilities
 
@@ -61,4 +61,4 @@ Home Assistant documents that a webhook ID is effectively a password and that lo
 - [Home Assistant webhook reference](https://www.home-assistant.io/triggers/webhook/)
 - [Home Assistant integration security guide](https://contributors.home-assistant.io/security/guides/integrations/)
 
-Open implementation choices: pairing experience for the packaged Windows companion, secret storage on Windows, status display, and credential rotation. The current HA code requires a live startup/UI/webhook smoke test before it is treated as working.
+Open implementation choices: a polished pairing experience, Windows credential encryption, status display, and credential rotation. The current code stores the scoped webhook URL in the Windows user's LocalAppData as plain JSON; it does not store a HA user token. The HA integration requires a live startup/UI/webhook smoke test before it is treated as working.
