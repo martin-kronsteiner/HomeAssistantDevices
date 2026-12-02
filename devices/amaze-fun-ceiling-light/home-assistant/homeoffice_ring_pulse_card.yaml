@@ -1,0 +1,18 @@
+type: entities
+title: Musikring · Einstellungen
+show_header_toggle: false
+entities:
+  - type: section
+    label: Bassschwellen
+  - entity: input_number.homeoffice_ring_noise_milli
+  - entity: input_number.homeoffice_ring_peak_milli
+  - entity: input_number.homeoffice_ring_trigger_percent
+  - entity: input_number.homeoffice_ring_release_percent
+  - type: section
+    label: Ruhe
+  - entity: input_number.homeoffice_ring_rest_hue
+  - entity: input_number.homeoffice_ring_rest_brightness
+  - type: section
+    label: Impuls
+  - entity: input_number.homeoffice_ring_pulse_hue
+  - entity: input_number.homeoffice_ring_pulse_brightness
