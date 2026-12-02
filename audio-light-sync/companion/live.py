@@ -26,6 +26,34 @@ POLL_INTERVAL = 2.0
 STATE_GAP = 0.25
 
 
+def acquire_single_instance():
+    """Use a per-session Windows mutex so two companions cannot fight over HA."""
+    if sys.platform != "win32":
+        return None
+    import ctypes
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    create = kernel32.CreateMutexW
+    create.argtypes = (ctypes.c_void_p, ctypes.c_bool, ctypes.c_wchar_p)
+    create.restype = ctypes.c_void_p
+    close = kernel32.CloseHandle
+    close.argtypes = (ctypes.c_void_p,)
+    close.restype = ctypes.c_bool
+    handle = create(None, False, "Local\\AudioLightSyncCompanion")
+    if not handle:
+        raise OSError(ctypes.get_last_error(), "Cannot create companion mutex")
+    if ctypes.get_last_error() == 183:  # ERROR_ALREADY_EXISTS
+        close(handle)
+        raise RuntimeError("Audio Light Sync is already running in this session")
+    return handle, close
+
+
+def release_single_instance(mutex):
+    if mutex is not None:
+        handle, close = mutex
+        close(handle)
+
+
 def pairing_path():
     base = os.environ.get("LOCALAPPDATA")
     if not base:
@@ -224,12 +252,16 @@ def main(argv=None):
     if loopback is None or not loopback.isloopback or loopback.channels < 2:
         parser.exit(2, "The selected output has no stereo WASAPI loopback.\n")
 
-    worker = StateWorker(client)
-    worker.start()
-    deadline = time.monotonic() + args.duration if args.duration else None
-    print(f"Loopback: {speaker.name}; waiting for the HA Music sync switch.",
-          flush=True)
     try:
+        mutex = acquire_single_instance()
+    except RuntimeError as exc:
+        parser.exit(2, f"{exc}. Stop the existing process first.\n")
+    worker = StateWorker(client)
+    deadline = time.monotonic() + args.duration if args.duration else None
+    try:
+        worker.start()
+        print(f"Loopback: {speaker.name}; waiting for the HA Music sync switch.",
+              flush=True)
         while deadline is None or time.monotonic() < deadline:
             enabled, settings, version = worker.snapshot()
             if not enabled:
@@ -258,7 +290,9 @@ def main(argv=None):
     except KeyboardInterrupt:
         print("Stopped.")
     finally:
-        worker.stop()
+        if worker.thread.is_alive():
+            worker.stop()
+        release_single_instance(mutex)
 
 
 if __name__ == "__main__":
