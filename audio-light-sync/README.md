@@ -29,17 +29,17 @@ py companion/loopback_preview.py --duration 20
 
 It prints only `PULSE` and `REST` transitions. It uses the current HA helper reference values as command-line defaults, but it does not read them from HA. It requires the already installed NumPy and soundcard packages. No audio, events, or credentials are sent from this preview. The Windows loopback preview produced clear PULSE/REST transitions on an ASUS PB287Q output on 2026-12-02.
 
-The [experimental Home Assistant adapter](custom_components/audio_light_sync/) now creates a local-only webhook, one enable switch, and ten control entities. It returns analysis settings to a companion request and drives the selected light on state changes. The [receiver protocol core](custom_components/audio_light_sync/protocol.py) is independently tested. The adapter has only passed isolated tests with simulated HA services, not a live Home Assistant installation. The Windows webhook sender and pairing workflow remain to be built; see [the protocol design](docs/protocol-v1.md).
+The [experimental Home Assistant adapter](custom_components/audio_light_sync/) now creates a local-only webhook, one enable switch, and ten control entities. It returns analysis settings to a companion request and drives the selected light on state changes. The [receiver protocol core](custom_components/audio_light_sync/protocol.py) is independently tested. The adapter has only passed isolated tests with simulated HA services, not a live Home Assistant installation. The [Windows webhook companion](companion/live.py) now pairs once with a scoped local webhook URL, polls HA for settings, and reports only state changes. It stores that URL in the Windows user's LocalAppData as a local secret; it is not a HA user token. The HA adapter and sender passed isolated tests but **have not yet been connected to a live HA instance**. See [the protocol design](docs/protocol-v1.md).
 
 ## Publication work still open
 
-- Package the Windows audio companion so end users do not have to install Python modules by hand. Analyze audio on the PC; do not send raw audio to Home Assistant.
+- Package the Windows audio companion so end users do not have to install Python modules by hand. The current source uses existing NumPy and soundcard installations. Raw audio remains on the PC.
 - Validate and package the HA integration for pairing, status, controls, and light selection in a running HA installation.
-- Give the PC a narrowly scoped pairing credential, not a Home Assistant user token. The PC reports a pulse or rest event outbound over the local network; Home Assistant applies the chosen colors and brightness to the selected light.
-- Keep audio and trigger settings editable from Home Assistant and synchronize the values that the PC needs to analyze audio.
+- Replace the one-time manual URL pairing and plain per-user local file with a polished pairing flow and protected Windows credential storage. The current PC code does not use a HA user token.
+- Verify live settings delivery and light control on HA Core; the protocol and source code are in place, but the live end-to-end test is pending.
 - Handle disconnects, startup, re-pairing, and credential rotation in the implementation.
 
-The transport, pairing contract, package format, and supported Home Assistant installation path still need validation. The proposed flow does not imply that these parts currently work.
+The package format, supported Home Assistant installation path, and live transport still need validation. The source code is experimental and not a published release.
 
 ## Initial behavior to retain
 
