@@ -50,13 +50,14 @@ Marketplace kann private Repositories nicht installieren. Für das später
 genau einer Integration in der geforderten Stammstruktur erzeugt:
 
 ```powershell
-py tools/build_marketplace_repository.py
+py tools/build_marketplace_repository.py --repository OWNER/INSTALLATIONSREPO
 ```
 
 Das Ergebnis liegt in `dist/marketplace-repository/` mit `hacs.json`, README
 und `custom_components/audio_light_sync/`. Das Sammel-Repository bleibt die
 Quelle für mehrere Geräte; das einzelne Installations-Repository wird erst
-zur Veröffentlichung aus diesem Stand bestückt. Die bestehende
+zur Veröffentlichung aus diesem Stand bestückt. `--repository` setzt die
+Dokumentations- und Issue-Links auf dieses öffentliche Repository. Die bestehende
 [Offline-Installationsdatei](dist/audio-light-sync-ha-0.1.3-install.sh) bleibt
 für Entwicklung und Wiederherstellung erhalten, ist aber nicht der geplante
 Endnutzerweg.

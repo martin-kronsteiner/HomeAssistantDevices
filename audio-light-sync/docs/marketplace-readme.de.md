@@ -56,9 +56,8 @@ der Webhook bleiben erhalten; eine erneute PC-Kopplung ist nicht nötig.
    der HA-Schalter pausiert sie, während das PC-Programm weiterläuft.
 
 Ein Setup wurde auf Windows über GitHub Actions gebaut; es benötigt vor der
-Veröffentlichung noch einen End-to-End-Test auf einem PC. Bis dahin steht
-der getestete Python-Quellweg im
-[Entwicklungsrepository](https://github.com/martin-kronsteiner/HomeAssistantDevices/tree/main/audio-light-sync).
+Veröffentlichung noch einen End-to-End-Test auf einem PC. Die aktuelle
+Testversion wird im privaten Entwicklungsrepository gepflegt.
 
 ## Einstellungen und Fehlerhilfe
 

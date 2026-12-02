@@ -32,3 +32,10 @@ class MarketplacePackageTests(unittest.TestCase):
             self.assertEqual(json.loads((target / "hacs.json").read_text())["name"],
                              "Audio Light Sync")
             self.assertFalse(any(target.rglob("__pycache__")))
+
+    def test_public_package_links_to_its_own_repository(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            target = builder.build(Path(temporary) / "repo", "martin-kronsteiner/AudioLightSync")
+            manifest = json.loads((target / "custom_components/audio_light_sync/manifest.json").read_text())
+            self.assertEqual(manifest["issue_tracker"],
+                             "https://github.com/martin-kronsteiner/AudioLightSync/issues")

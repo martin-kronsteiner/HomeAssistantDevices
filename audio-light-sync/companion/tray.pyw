@@ -93,6 +93,8 @@ def startup_command():
 
 
 def legacy_command():
+    if getattr(sys, "frozen", False):
+        return None
     return f'"{launcher_path()}" "{Path(__file__).with_name("startup.pyw").resolve()}"'
 
 

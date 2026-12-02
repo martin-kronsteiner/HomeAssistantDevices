@@ -12,7 +12,7 @@ PROJECT = Path(__file__).resolve().parents[1]
 SOURCE = PROJECT / "custom_components" / "audio_light_sync"
 
 
-def build(destination: Path) -> Path:
+def build(destination: Path, repository: str | None = None) -> Path:
     manifest = json.loads((SOURCE / "manifest.json").read_text(encoding="utf-8"))
     if manifest.get("domain") != "audio_light_sync":
         raise ValueError("Wrong integration domain")
@@ -31,6 +31,16 @@ def build(destination: Path) -> Path:
         target = component / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
+    if repository is not None:
+        parts = repository.split("/")
+        if (len(parts) != 2 or not all(parts)
+                or not all(part.replace("-", "").replace("_", "").isalnum()
+                           for part in parts)):
+            raise ValueError("Repository must be owner/name")
+        manifest["documentation"] = f"https://github.com/{repository}#readme"
+        manifest["issue_tracker"] = f"https://github.com/{repository}/issues"
+        (component / "manifest.json").write_text(
+            json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     shutil.copyfile(PROJECT / "docs" / "marketplace-readme.de.md", destination / "README.md")
     (destination / "docs").mkdir()
     shutil.copyfile(PROJECT / "docs" / "controls.de.md", destination / "docs" / "controls.de.md")
@@ -44,5 +54,6 @@ def build(destination: Path) -> Path:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=PROJECT / "dist" / "marketplace-repository")
+    parser.add_argument("--repository", help="Public installation repository in owner/name form")
     args = parser.parse_args()
-    print(build(args.output))
+    print(build(args.output, args.repository))
