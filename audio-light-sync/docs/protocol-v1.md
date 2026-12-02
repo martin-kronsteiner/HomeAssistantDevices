@@ -1,6 +1,6 @@
 # Protocol v1 draft — PC ↔ Home Assistant
 
-**Draft contract.** The [receiver protocol and experimental HA adapter](../custom_components/audio_light_sync/) implement the HA side in source form. The adapter has passed simulated service tests but has not been loaded in HA. The [Windows sender](../companion/live.py) is implemented in source form and tested with a fake HA response; the end-to-end live flow remains untested.
+**Draft contract.** The [receiver protocol and experimental HA adapter](../custom_components/audio_light_sync/) implement the HA side in source form. The adapter loaded in the HomeOffice HA instance and the [Windows sender](../companion/live.py) drove the ring in a 30-second music test on 2026-12-02. The subsequent duplicate-report fix is tested locally but has not yet been rerun on Windows.
 
 ## Responsibilities
 
@@ -22,7 +22,7 @@ The PC sends a POST to `/api/webhook/<random-id>` over the local LAN using HTTPS
 A settings poll while idle or disabled:
 
 ```json
-{"protocol":1,"kind":"poll","session":"random-boot-id","sequence":18}
+{"protocol":1,"kind":"poll","session":"0123456789abcdef0123456789abcdef","sequence":18}
 ```
 
 Proposed response to both valid requests:
@@ -50,7 +50,7 @@ The PC validates all numeric values and applies a complete settings snapshot ato
 - Analyze audio in about 20 short windows per second.
 - Report only state changes, rate limited to at most four per second; send an idle poll about every two seconds to learn whether HA has enabled the feature and to get changed settings.
 - HA owns the selected light and sends a new light command only on a meaningful state or control change. Its command rate and device response time still need measurement.
-- On PC disconnect, HA should restore the resting state after a short timeout; the exact timeout needs a live test. On restart or reconnect, the PC generates a new session and first fetches settings. No stale event queue is replayed.
+- On PC disconnect, HA is coded to restore the resting state after three seconds; that recovery still needs a live test. On restart or reconnect, the PC generates a new session and first fetches settings. No stale event queue is replayed.
 - If HA is unreachable, the companion continues or pauses local analysis but sends no light commands. The integration must never leave the light in a pulse indefinitely.
 - The integration must allow credential rotation and removal. Do not log full webhook URLs or secrets.
 
@@ -61,4 +61,4 @@ Home Assistant documents that a webhook ID is effectively a password and that lo
 - [Home Assistant webhook reference](https://www.home-assistant.io/triggers/webhook/)
 - [Home Assistant integration security guide](https://contributors.home-assistant.io/security/guides/integrations/)
 
-Open implementation choices: a polished pairing experience, Windows credential encryption, status display, and credential rotation. The current code stores the scoped webhook URL in the Windows user's LocalAppData as plain JSON; it does not store a HA user token. The HA integration requires a live startup/UI/webhook smoke test before it is treated as working.
+Open implementation choices: a polished pairing experience, Windows credential encryption, status display, and credential rotation. The current code stores the scoped webhook URL in the Windows user's LocalAppData as plain JSON; it does not store a HA user token. The HA startup, UI controls, local HTTPS pairing, and live pulse/rest light control were checked in HomeOffice. Dynamic control edits, reconnects, and timeout recovery remain to be tested.
