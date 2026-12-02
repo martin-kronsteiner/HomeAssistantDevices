@@ -34,4 +34,4 @@ The complete webhook URL is a secret and must never be committed or logged.
    wait without driving the light. Enable **Music sync** in HA and repeat the
    short run while audio plays.
 
-On 2026-12-02 this adapter loaded in HomeOffice HA, showed the switch and ten controls, paired over internal HTTPS, and drove the ceiling-light ring from a 30-second Windows audio run. Unload, credential rotation, timeout recovery, live parameter edits, and end-to-end latency still need separate checks. The code remains an experimental local prototype.
+On 2026-12-02 this adapter loaded in HomeOffice HA, showed the switch and ten controls, paired over internal HTTPS, and drove the ceiling-light ring from a 30-second Windows audio run. A subsequent run confirmed live pulse-hue edits and PC settings-version updates. Unload, credential rotation, timeout recovery, threshold edits, and end-to-end latency still need separate checks. The code remains an experimental local prototype.
