@@ -77,7 +77,9 @@ Endnutzerweg.
 
 ## Windows-Installation
 
-Ein Windows-Build erzeugt eine `AudioLightSync-Setup-<Version>.exe`. Der
+[AudioLightSync-Setup-0.1.5.exe herunterladen](https://github.com/martin-kronsteiner/AudioLightSync/releases/download/0.1.5/AudioLightSync-Setup-0.1.5.exe)
+oder die aktuelle Version unter [Releases](https://github.com/martin-kronsteiner/AudioLightSync/releases)
+wählen. Ein Windows-Build erzeugt eine `AudioLightSync-Setup-<Version>.exe`. Der
 Installer enthält Python, NumPy, SoundCard und das Tray-Programm; Endnutzer
 müssen diese Komponenten nicht einzeln installieren. Er legt
 **Audio Light Sync** und **Audio Light Sync deinstallieren** im Startmenü an.
