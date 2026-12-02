@@ -1,0 +1,114 @@
+# Home Assistant package: /config/packages/homeoffice_ring_pulse_helpers.yaml
+# Values persist after a restart. Run script.homeoffice_ring_set_defaults ONCE
+# after first installation to load the working reference values.
+input_number:
+  homeoffice_ring_noise_milli:
+    name: Ring Rauschgrenze
+    min: 0
+    max: 30
+    step: 1
+    mode: box
+    unit_of_measurement: "‰"
+    icon: mdi:volume-mute
+  homeoffice_ring_peak_milli:
+    name: Ring Mindestpegel
+    min: 1
+    max: 100
+    step: 1
+    mode: box
+    unit_of_measurement: "‰"
+    icon: mdi:waveform
+  homeoffice_ring_trigger_percent:
+    name: Ring Rot ab AGC
+    min: 10
+    max: 95
+    step: 5
+    mode: slider
+    unit_of_measurement: "%"
+    icon: mdi:arrow-up-bold
+  homeoffice_ring_release_percent:
+    name: Ring Blau unter AGC
+    min: 5
+    max: 80
+    step: 5
+    mode: slider
+    unit_of_measurement: "%"
+    icon: mdi:arrow-down-bold
+  homeoffice_ring_rest_hue:
+    name: Ring Ruhe Farbton
+    min: 0
+    max: 360
+    step: 5
+    mode: slider
+    unit_of_measurement: "°"
+    icon: mdi:palette
+  homeoffice_ring_rest_brightness:
+    name: Ring Ruhe Helligkeit
+    min: 1
+    max: 100
+    step: 1
+    mode: slider
+    unit_of_measurement: "%"
+    icon: mdi:brightness-4
+  homeoffice_ring_pulse_hue:
+    name: Ring Impuls Farbton
+    min: 0
+    max: 360
+    step: 5
+    mode: slider
+    unit_of_measurement: "°"
+    icon: mdi:palette
+  homeoffice_ring_pulse_brightness:
+    name: Ring Impuls Helligkeit
+    min: 1
+    max: 100
+    step: 1
+    mode: slider
+    unit_of_measurement: "%"
+    icon: mdi:brightness-7
+
+script:
+  homeoffice_ring_set_defaults:
+    alias: HomeOffice Ring Referenzwerte setzen
+    icon: mdi:restore
+    sequence:
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.homeoffice_ring_noise_milli
+        data:
+          value: 3
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.homeoffice_ring_peak_milli
+        data:
+          value: 12
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.homeoffice_ring_trigger_percent
+        data:
+          value: 55
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.homeoffice_ring_release_percent
+        data:
+          value: 25
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.homeoffice_ring_rest_hue
+        data:
+          value: 240
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.homeoffice_ring_rest_brightness
+        data:
+          value: 10
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.homeoffice_ring_pulse_hue
+        data:
+          value: 0
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.homeoffice_ring_pulse_brightness
+        data:
+          value: 100
