@@ -33,20 +33,41 @@ to local POST requests, coalesces light commands to at most four per second,
 and restores the resting color when the PC stops polling for three seconds.
 The complete webhook URL is a secret and must never be committed or logged.
 
-## Update an existing Home Assistant installation
+## Install or update without copying component files
 
-1. Copy the complete `audio_light_sync` directory to
-   `/config/custom_components/audio_light_sync/`, replacing the older files.
-   Include the new `icons.json` and the two translation files.
-2. Restart Home Assistant. The existing integration entry and paired PC remain
-   in place; do not remove or re-pair them.
-3. Open the device in a German-language HA user profile. Check the translated
-   names, the Music sync icon, and the separate Configuration card. Reload the
-   browser if its cached translations are still shown.
+The repository is currently private. The ready-to-use single-file installer
+is [dist/audio-light-sync-ha-0.1.1-install.sh](../../dist/audio-light-sync-ha-0.1.1-install.sh).
+After updating the Windows checkout, transfer **that one file** to Home
+Assistant's `/config` directory, for example with
+the upload action of an already installed file editor. In a terminal with
+access to Home Assistant's `/config` directory, run:
+
+```sh
+sh /config/audio-light-sync-ha-0.1.1-install.sh
+```
+
+The installer checks the bundled archive before changing the installation,
+puts the complete integration in `/config/custom_components/audio_light_sync`,
+and moves an existing integration into `/config/audio_light_sync_backups`.
+It does not touch Home Assistant's `.storage` configuration entries, the
+existing pairing, or the Windows companion. It needs no HA token, GitHub
+credentials, package manager, or internet access from Home Assistant.
+
+Restart Home Assistant in **Settings → System → power icon → Restart Home
+Assistant**. Existing users can then inspect the translated names, Music sync
+icon, and Configuration entities; refresh the browser if labels are cached.
+New users add **Audio Light Sync** under **Settings → Devices & services** and
+select their ring light. The PC pairing is described in the first setup steps
+below.
+
+When the repository is public, this same one-file installer can be attached
+to a release so users can download it without building it themselves.
+Maintainers regenerate it after integration changes with
+`py tools/build_ha_installer.py` from the `audio-light-sync` directory.
 
 ## First local setup
 
-1. Copy the `audio_light_sync` directory under HA's `/config/custom_components/`.
+1. Install the integration with the single-file installer above.
 2. Restart Home Assistant and add **Audio Light Sync** under Devices & Services,
    selecting the ring entity. Leave the new **Music sync** switch off initially.
 3. Use **Configure** to display the generated webhook path. Combine it with

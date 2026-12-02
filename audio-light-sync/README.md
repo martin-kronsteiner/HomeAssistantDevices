@@ -33,7 +33,11 @@ It prints only `PULSE` and `REST` transitions. It uses the current HA helper ref
 
 The [Home Assistant adapter](custom_components/audio_light_sync/) loaded in the HomeOffice HA instance, created the **Music sync** switch and ten controls, and paired over the local HTTPS webhook. The [Windows companion](companion/live.py) ran for 30 seconds from the ASUS PB287Q loopback. With the HA switch enabled, the user confirmed that the ring responded to music and the console reported alternating `PULSE` and `REST` states. No HA user token was entered on the PC. The companion stores the scoped webhook URL in the Windows user's LocalAppData as plain JSON.
 
-A second 30-second run with the revised sender showed alternating `PULSE`/`REST` without consecutive duplicate `PULSE` reports. HA settings versions 5–8 reached the PC while music played, and changing the pulse hue visibly changed the ring color. Eighteen isolated tests pass. Live threshold edits, disconnect recovery, and command latency still need verification. See [the protocol design](docs/protocol-v1.md).
+A second 30-second run with the revised sender showed alternating `PULSE`/`REST` without consecutive duplicate `PULSE` reports. HA settings versions 5–8 reached the PC while music played, and changing the pulse hue visibly changed the ring color. Twenty-two isolated tests pass, including the offline HA installer check. Live threshold edits, disconnect recovery, and command latency still need verification. See [the protocol design](docs/protocol-v1.md).
+
+## Home Assistant installation or update
+
+The integration has a [single-file offline installer](dist/audio-light-sync-ha-0.1.1-install.sh). After pulling the repository on Windows, upload that one file into Home Assistant's `/config` directory and run `sh /config/audio-light-sync-ha-0.1.1-install.sh` in a terminal that has access to `/config`. Then restart Home Assistant from Settings → System. Existing integration settings and PC pairing are retained, and the previous integration directory is backed up. No GitHub credentials or HA user token are needed for installation. See the [installation details](custom_components/audio_light_sync/README.md#install-or-update-without-copying-component-files).
 
 ## Windows notification-area controller (experimental)
 
@@ -47,17 +51,17 @@ Look for **Audio Light Sync** in the Windows notification area (possibly under t
 
 **Mit Windows starten** registers the tray for the current Windows user and starts analysis after a ten-second sign-in delay. The menu replaces the old unsupervised `startup.pyw` Run entry when it exactly matches this repository's previous entry. The separate [setup script](tools/Set-AudioLightSyncAutostart.ps1) remains available for checking or changing the same `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run` entry; it now points to the tray. Keep the repository at the same path. A Windows session mutex rejects duplicate audio-analysis processes; close a manually started `live.py` before using **Starten**.
 
-The child writes a rotating `companion.log` and a temporary, URL-free `status.json` in the user's `LocalAppData/AudioLightSync`. If a stop request hangs, the tray terminates the child after ten seconds; in that exceptional case the final REST delivery cannot be guaranteed. Windows UI operation has **not** yet been verified on the user's PC.
+The child writes a rotating `companion.log` and a temporary, URL-free `status.json` in the user's `LocalAppData/AudioLightSync`. If a stop request hangs, the tray terminates the child after ten seconds; in that exceptional case the final REST delivery cannot be guaranteed. The user verified the Windows tray operation and status icons on the PC.
 
 ## Publication work still open
 
 - Package the Windows audio companion so end users do not have to install Python modules by hand. The current source uses existing NumPy and soundcard installations. Raw audio remains on the PC.
-- Package the HA integration for wider installation; add connection status and a smoother light-selection workflow.
+- Validate the offline HA installer on the user's actual HA system, then publish it as a release asset; add connection status and a smoother light-selection workflow.
 - Replace the one-time manual URL pairing and plain per-user local file with a polished pairing flow and protected Windows credential storage. The current PC code does not use a HA user token.
 - Verify changing thresholds and colors live, disconnect recovery, and command latency on the actual light.
 - Handle disconnects, startup, re-pairing, and credential rotation in the implementation.
 
-The package format and supported Home Assistant installation path for other users still need validation. This is a working local prototype, not a published release.
+The offline installer is generated and tested in an isolated config directory; its use on the actual HA system still needs verification. This is a working local prototype, not a published release.
 
 ## Initial behavior to retain
 
