@@ -29,17 +29,21 @@ py companion/loopback_preview.py --duration 20
 
 It prints only `PULSE` and `REST` transitions. It uses the current HA helper reference values as command-line defaults, but it does not read them from HA. It requires the already installed NumPy and soundcard packages. No audio, events, or credentials are sent from this preview. The Windows loopback preview produced clear PULSE/REST transitions on an ASUS PB287Q output on 2026-12-02.
 
-The [experimental Home Assistant adapter](custom_components/audio_light_sync/) now creates a local-only webhook, one enable switch, and ten control entities. It returns analysis settings to a companion request and drives the selected light on state changes. The [receiver protocol core](custom_components/audio_light_sync/protocol.py) is independently tested. The adapter has only passed isolated tests with simulated HA services, not a live Home Assistant installation. The [Windows webhook companion](companion/live.py) now pairs once with a scoped local webhook URL, polls HA for settings, and reports only state changes. It stores that URL in the Windows user's LocalAppData as a local secret; it is not a HA user token. The HA adapter and sender passed isolated tests but **have not yet been connected to a live HA instance**. See [the protocol design](docs/protocol-v1.md).
+## Live verification (2026-12-02)
+
+The [Home Assistant adapter](custom_components/audio_light_sync/) loaded in the HomeOffice HA instance, created the **Music sync** switch and ten controls, and paired over the local HTTPS webhook. The [Windows companion](companion/live.py) ran for 30 seconds from the ASUS PB287Q loopback. With the HA switch enabled, the user confirmed that the ring responded to music and the console reported alternating `PULSE` and `REST` states. No HA user token was entered on the PC. The companion stores the scoped webhook URL in the Windows user's LocalAppData as plain JSON.
+
+The [receiver protocol](custom_components/audio_light_sync/protocol.py) and PC sender now suppress duplicate state reports after coalescing short transitions. The revised sender has passed 18 isolated tests; the live run above used the previous sender build. Live threshold edits, disconnect recovery, command latency, and the revised duplicate suppression still need verification. See [the protocol design](docs/protocol-v1.md).
 
 ## Publication work still open
 
 - Package the Windows audio companion so end users do not have to install Python modules by hand. The current source uses existing NumPy and soundcard installations. Raw audio remains on the PC.
-- Validate and package the HA integration for pairing, status, controls, and light selection in a running HA installation.
+- Package the HA integration for wider installation; add connection status and a smoother light-selection workflow.
 - Replace the one-time manual URL pairing and plain per-user local file with a polished pairing flow and protected Windows credential storage. The current PC code does not use a HA user token.
-- Verify live settings delivery and light control on HA Core; the protocol and source code are in place, but the live end-to-end test is pending.
+- Verify changing thresholds and colors live, disconnect recovery, and command latency on the actual light.
 - Handle disconnects, startup, re-pairing, and credential rotation in the implementation.
 
-The package format, supported Home Assistant installation path, and live transport still need validation. The source code is experimental and not a published release.
+The package format and supported Home Assistant installation path for other users still need validation. This is a working local prototype, not a published release.
 
 ## Initial behavior to retain
 
