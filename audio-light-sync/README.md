@@ -19,7 +19,17 @@ cd C:\Dev\Repos\HomeAssistantDevices\audio-light-sync
 py -m unittest discover -s tests -v
 ```
 
-This checks the signal decision logic only. Live audio capture, transport, configuration delivery, and the Home Assistant integration are the next implementation steps.
+[companion/loopback_preview.py](companion/loopback_preview.py) now connects that detector to Windows WASAPI playback loopback for a local preview:
+
+```powershell
+cd C:\Dev\Repos\HomeAssistantDevices\audio-light-sync
+py companion/loopback_preview.py --list-devices
+py companion/loopback_preview.py --duration 20
+```
+
+It prints only `PULSE` and `REST` transitions. It uses the current HA helper reference values as command-line defaults, but it does not read them from HA. It requires the already installed NumPy and soundcard packages. No audio, events, or credentials are sent from this preview. A live test on Windows is still required.
+
+Transport and HA-side configuration delivery remain to be implemented. The proposed request/response contract is in [the protocol design](docs/protocol-v1.md).
 
 ## Proposed publishable design — not implemented
 
