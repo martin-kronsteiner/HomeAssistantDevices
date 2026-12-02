@@ -77,8 +77,8 @@ Endnutzerweg.
 
 ## Windows-Installation
 
-[AudioLightSync-Setup-0.1.5.exe herunterladen](https://github.com/martin-kronsteiner/AudioLightSync/releases/download/0.1.5/AudioLightSync-Setup-0.1.5.exe)
-oder die aktuelle Version unter [Releases](https://github.com/martin-kronsteiner/AudioLightSync/releases)
+[AudioLightSync-Setup-0.1.6.exe herunterladen](https://github.com/martin-kronsteiner/HomeAssistantDevices/releases/download/audio-light-sync-windows-v0.1.6/AudioLightSync-Setup-0.1.6.exe)
+oder die aktuelle Version unter [Windows-Releases](https://github.com/martin-kronsteiner/HomeAssistantDevices/releases)
 wählen. Ein Windows-Build erzeugt eine `AudioLightSync-Setup-<Version>.exe`. Der
 Installer enthält Python, NumPy, SoundCard und das Tray-Programm; Endnutzer
 müssen diese Komponenten nicht einzeln installieren. Er legt
@@ -88,6 +88,7 @@ verwendet auf deutschsprachigem Windows deutsche Texte.
 Autostart ist bei der Installation optional und lässt sich später im Tray
 umschalten. Die Deinstallation entfernt Programm, Startmenü, Autostart und
 lokale Kopplungsdaten.
+Die Windows-App wird unabhängig von der HA-Integration versioniert.
 
 Das derzeitige Setup ist nicht digital signiert. Windows kann
 deshalb **„Unbekannter Herausgeber“** und eine SmartScreen-Warnung anzeigen.
