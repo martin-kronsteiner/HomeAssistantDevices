@@ -28,6 +28,11 @@ jobs:
       - name: Build bundled installer
         shell: pwsh
         run: ./audio-light-sync/tools/Build-WindowsInstaller.ps1
+      - name: Smoke bundled companion
+        shell: pwsh
+        run: |
+          & ./audio-light-sync/dist/AudioLightSync/AudioLightSync.exe --self-check
+          if ($LASTEXITCODE -ne 0) { throw 'Bundled companion self-check failed.' }
       - uses: actions/upload-artifact@v4
         with:
           name: AudioLightSync-Windows-Setup

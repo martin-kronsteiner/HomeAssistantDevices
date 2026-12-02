@@ -33,14 +33,21 @@ to local POST requests, coalesces light commands to at most four per second,
 and restores the resting color when the PC stops polling for three seconds.
 The complete webhook URL is a secret and must never be committed or logged.
 
-## Install or update without copying component files
+## Installation
 
-The repository is currently private. The ready-to-use single-file installer
-is [dist/audio-light-sync-ha-0.1.3-install.sh](../../dist/audio-light-sync-ha-0.1.3-install.sh).
-After updating the Windows checkout, transfer **that one file** to Home
-Assistant's `/config` directory, for example with
-the upload action of an already installed file editor. In a terminal with
-access to Home Assistant's `/config` directory, run:
+For publication, the integration is packaged as a separate Marketplace
+repository. On Home Assistant 2026.11 or later, users add that public GitHub
+repository as a custom **Integration**, select **Install**, then add **Audio
+Light Sync** under Devices & Services and choose a color-capable light. The
+source monorepo remains private until publication, so that one-click route
+cannot be tested against a public repository yet. The
+[end-user guide](../../docs/marketplace-readme.de.md) describes the intended
+flow. The package builder is `tools/build_marketplace_repository.py`.
+
+For the existing private development installation, the offline installer
+remains available as
+[dist/audio-light-sync-ha-0.1.3-install.sh](../../dist/audio-light-sync-ha-0.1.3-install.sh).
+If needed, transfer it to Home Assistant's `/config` directory and run:
 
 ```sh
 sh /config/audio-light-sync-ha-0.1.3-install.sh
@@ -54,14 +61,15 @@ existing pairing, or the Windows companion. It needs no HA token, GitHub
 credentials, package manager, or internet access from Home Assistant.
 
 Restart Home Assistant in **Settings → System → power icon → Restart Home
-Assistant**. Existing users can then inspect the translated names, Music sync
-icon, and Configuration entities; refresh the browser if labels are cached.
+Assistant** after that manual update. Existing users can then inspect the
+translated names, Music sync icon, and Configuration entities; refresh the
+browser if labels are cached.
 The integration's local brand icon is included in the installer. It represents
 the blue resting ring, red pulse, and audio waveform; its editable SVG source
 is in [assets](../../assets/audio-light-sync-icon.svg).
 New users add **Audio Light Sync** under **Settings → Devices & services** and
-select their ring light. The PC pairing is described in the first setup steps
-below.
+select their color-capable ring light. The integration entry's **Reconfigure**
+menu can change that light without losing settings or the PC pairing.
 
 When the repository is public, this same one-file installer can be attached
 to a release so users can download it without building it themselves.

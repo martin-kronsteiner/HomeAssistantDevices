@@ -55,9 +55,9 @@ der Webhook bleiben erhalten; eine erneute PC-Kopplung ist nicht nötig.
    **Musiksynchronisation** einschalten. **Stoppen** beendet die Audioanalyse,
    der HA-Schalter pausiert sie, während das PC-Programm weiterläuft.
 
-Der Windows-Installer ist derzeit als reproduzierbarer Build vorbereitet;
-ein auf Windows erzeugtes Setup benötigt vor der Veröffentlichung noch einen
-End-to-End-Test. Bis dahin steht der getestete Python-Quellweg im
+Ein Setup wurde auf Windows über GitHub Actions gebaut; es benötigt vor der
+Veröffentlichung noch einen End-to-End-Test auf einem PC. Bis dahin steht
+der getestete Python-Quellweg im
 [Entwicklungsrepository](https://github.com/martin-kronsteiner/HomeAssistantDevices/tree/main/audio-light-sync).
 
 ## Einstellungen und Fehlerhilfe

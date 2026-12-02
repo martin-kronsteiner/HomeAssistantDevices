@@ -1,73 +1,109 @@
-# Audio light sync
+# Audio Light Sync
 
-A reusable project for driving a Home Assistant light from locally analyzed PC audio. The current proof of concept was tested with the Amaze Fun ceiling-light ring; see its [device directory](../devices/amaze-fun-ceiling-light/).
+Audio Light Sync lässt eine farbfähige Home-Assistant-Leuchte auf den Bass der
+Wiedergabe eines Windows-PCs reagieren. Der PC analysiert das Wiedergabesignal
+lokal und meldet nur **Impuls** oder **Ruhe** an Home Assistant. HA steuert die
+gewählte Leuchte mit zwei einstellbaren Farben und Helligkeiten. Audiodaten
+werden nicht übertragen; ein HA-Benutzer-Token wird am PC nicht benötigt.
 
-## Verified prototype
+Der HomeOffice-Test mit dem Ring der Amaze-Fun-Deckenleuchte ist erfolgreich.
+Die manuell installierte HA-Version 0.1.2 einschließlich Logo,
+Übersetzungen und Musiksynchronisation wurde am 2. Dezember 2026 geprüft.
 
-A Windows PC captures its playback through WASAPI loopback, measures the bass level, and switches the entire ring between two visibly distinct states: dim blue at rest and bright red for a pulse. A Home Assistant dashboard already exposes threshold, hue, and brightness helpers. The existing PC prototype calls Home Assistant with a user token; this is a test setup and is **not** the intended distribution model. A separate MQTT bridge draft exists but is not yet a verified replacement.
+## Bedienung
 
-The useful local controls are noise floor, minimum bass level, AGC trigger and release thresholds, rest/pulse hue, and rest/pulse brightness. Typical trial settings were blue at 10% and red at 100%; these are starting values, not calibrated defaults for every light or audio device.
+- **Infobereich auf Windows:** Starten und Stoppen der Audioanalyse,
+  optionaler Start mit Windows sowie PC-Kopplung im gebündelten Programm.
+- **Musiksynchronisation in HA:** erlaubt dem laufenden PC-Programm, auf Musik
+  zu reagieren. Ist der Schalter aus, wartet das Programm.
+- **Konfiguration auf der HA-Geräteseite:** Rauschgrenze,
+  Bass-Mindestpegel, AGC-Schwellen und -Abklingzeit, Impuls-Mindestdauer,
+  Ruhe- und Impulsfarbe sowie beide Helligkeiten. Blau mit 10 % und Rot mit
+  100 % sind gut sichtbare Ausgangswerte.
 
-## Token-free detector module
+[Die Regler im Detail](docs/controls.de.md) ·
+[Technisches Protokoll](docs/protocol-v1.md)
 
-[companion/bass_detector.py](companion/bass_detector.py) extracts the tested bass threshold and pulse/rest state logic into a local processing module. It accepts PCM windows and current settings, and returns state changes. It does not open a sound device, use the network, authenticate to Home Assistant, or drive a light. The HA helper values convert to detector thresholds through `PulseSettings.from_ha_controls`.
+## Ziel-Leuchte in HA
 
-To run the deterministic checks on a PC with NumPy installed:
+Die Ziel-Leuchte muss bereits als `light.*` in HA eingerichtet sein und
+Farbsteuerung unterstützen. Bei einer Leuchte mit getrenntem weißem Hauptlicht
+und Farbring **den Ring** wählen. Andere Musik-/Effektmodi der Leuchte müssen
+aus sein, damit sie HA-Farbbefehle annimmt. Ab Version 0.1.3 weist der
+Einrichtungsdialog weiße bzw. nicht farbfähige Leuchten zurück. Im Menü des
+Integrationseintrags kann die Ziel-Leuchte später mit **Neu konfigurieren**
+gewechselt werden; PC-Kopplung und Regler bleiben erhalten.
+
+## Installation: vorgesehener Veröffentlichungsweg
+
+Home Assistant 2026.11 und neuer hat einen eingebauten Marketplace. Dort soll
+man künftig die **öffentliche URL des Audio-Light-Sync-Installations-Repositories**
+als benutzerdefiniertes Repository vom Typ *Integration* hinzufügen und
+**Installieren** wählen. Anschließend unter **Geräte & Dienste → Integration
+hinzufügen → Audio Light Sync** die Ziel-Leuchte wählen. Die vollständige
+[Anleitung für Endnutzer](docs/marketplace-readme.de.md) ist Bestandteil des
+vorbereiteten Marketplace-Pakets.
+
+**Derzeit ist das Quell-Repository HomeAssistantDevices privat.** Der
+Marketplace kann private Repositories nicht installieren. Für das später
+öffentliche Installations-Repository wird aus diesem Projekt ein Paket mit
+genau einer Integration in der geforderten Stammstruktur erzeugt:
 
 ```powershell
-cd C:\Dev\Repos\HomeAssistantDevices\audio-light-sync
-py -m unittest discover -s tests -v
+py tools/build_marketplace_repository.py
 ```
 
-[companion/loopback_preview.py](companion/loopback_preview.py) now connects that detector to Windows WASAPI playback loopback for a local preview:
+Das Ergebnis liegt in `dist/marketplace-repository/` mit `hacs.json`, README
+und `custom_components/audio_light_sync/`. Das Sammel-Repository bleibt die
+Quelle für mehrere Geräte; das einzelne Installations-Repository wird erst
+zur Veröffentlichung aus diesem Stand bestückt. Die bestehende
+[Offline-Installationsdatei](dist/audio-light-sync-ha-0.1.3-install.sh) bleibt
+für Entwicklung und Wiederherstellung erhalten, ist aber nicht der geplante
+Endnutzerweg.
+
+## Windows-Installation
+
+Ein Windows-Build erzeugt eine `AudioLightSync-Setup-<Version>.exe`. Der
+Installer enthält Python, NumPy, SoundCard und das Tray-Programm; Endnutzer
+müssen diese Komponenten nicht einzeln installieren. Er legt
+**Audio Light Sync** und **Audio Light Sync deinstallieren** im Startmenü an.
+Autostart ist bei der Installation optional und lässt sich später im Tray
+umschalten. Die Deinstallation entfernt Programm, Startmenü, Autostart und
+lokale Kopplungsdaten.
+
+Nach dem Start im Infobereich **PC koppeln** wählen und die vollständige
+interne HTTPS-Webhook-Adresse einfügen. Sie setzt sich aus der internen
+HA-Adresse und dem Pfad zusammen, der im HA-Integrationseintrag unter
+**Konfigurieren** angezeigt wird. Diese Adresse ist geheim und gehört nicht
+in Screenshots, Logs oder Issues. Auf Systemen mit einer älteren lokalen CA
+kann die entsprechende Option im Kopplungsfenster notwendig sein.
+
+Das Windows-Setup wird im [GitHub-Actions-Workflow](../.github/workflows/audio-light-sync-windows.yml)
+gebaut. Der erste Windows-Build erzeugte ein privates Setup-Artefakt.
+Vor einer Veröffentlichung ist noch ein End-to-End-Test des erzeugten
+Setups auf einem Windows-PC erforderlich. Für Entwickler mit Python gilt
+bis dahin der getestete Quellweg:
 
 ```powershell
-cd C:\Dev\Repos\HomeAssistantDevices\audio-light-sync
-py companion/loopback_preview.py --list-devices
-py companion/loopback_preview.py --duration 20
-```
-
-It prints only `PULSE` and `REST` transitions. It uses the current HA helper reference values as command-line defaults, but it does not read them from HA. It requires the already installed NumPy and soundcard packages. No audio, events, or credentials are sent from this preview. The Windows loopback preview produced clear PULSE/REST transitions on an ASUS PB287Q output on 2026-12-02.
-
-## Live verification (2026-12-02)
-
-The [Home Assistant adapter](custom_components/audio_light_sync/) loaded in the HomeOffice HA instance, created the **Music sync** switch and ten controls, and paired over the local HTTPS webhook. The [Windows companion](companion/live.py) ran for 30 seconds from the ASUS PB287Q loopback. With the HA switch enabled, the user confirmed that the ring responded to music and the console reported alternating `PULSE` and `REST` states. No HA user token was entered on the PC. The companion stores the scoped webhook URL in the Windows user's LocalAppData as plain JSON.
-
-A second 30-second run with the revised sender showed alternating `PULSE`/`REST` without consecutive duplicate `PULSE` reports. HA settings versions 5–8 reached the PC while music played, and changing the pulse hue visibly changed the ring color. Twenty-two isolated tests pass, including the offline HA installer check. Live threshold edits, disconnect recovery, and command latency still need verification. See [the protocol design](docs/protocol-v1.md).
-
-## Home Assistant installation or update
-
-The integration has a [single-file offline installer](dist/audio-light-sync-ha-0.1.2-install.sh). After pulling the repository on Windows, upload that one file into Home Assistant's `/config` directory and run `sh /config/audio-light-sync-ha-0.1.2-install.sh` in a terminal that has access to `/config`. Then restart Home Assistant from Settings → System. Existing integration settings and PC pairing are retained, the previous integration directory is backed up, and the blue/red audio brand icon is installed. No GitHub credentials or HA user token are needed for installation. See the [installation details](custom_components/audio_light_sync/README.md#install-or-update-without-copying-component-files).
-
-## Windows notification-area controller (experimental)
-
-After one-time pairing, start [the tray controller](companion/tray.pyw) from the `audio-light-sync` directory:
-
-```powershell
+py companion/live.py --pair --legacy-ca
 pyw companion/tray.pyw
 ```
 
-Look for **Audio Light Sync** in the Windows notification area (possibly under the hidden-icons arrow). Right-click for **Starten**, **Stoppen**, **Mit Windows starten**, and **Beenden**. The tooltip/menu shows whether music is active, the HA switch is off, or HA is unreachable. The controller stays open while the audio analysis is stopped. **Starten** launches a separate, console-free companion; **Stoppen** asks it to send REST to HA and exit. The HA **Music sync** switch still controls whether the running companion captures audio. Neither the tray nor the companion needs a HA user token.
+Bei einer Standard-CA `--legacy-ca` weglassen. Der Tray kann mit **Starten**
+die Analyse beginnen; zusätzlich muss in HA **Musiksynchronisation** an sein.
+Eine bereits laufende ältere Tray-Instanz vor dem Test des Setups über
+**Beenden** schließen.
 
-**Mit Windows starten** registers the tray for the current Windows user and starts analysis after a ten-second sign-in delay. The menu replaces the old unsupervised `startup.pyw` Run entry when it exactly matches this repository's previous entry. The separate [setup script](tools/Set-AudioLightSyncAutostart.ps1) remains available for checking or changing the same `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run` entry; it now points to the tray. Keep the repository at the same path. A Windows session mutex rejects duplicate audio-analysis processes; close a manually started `live.py` before using **Starten**.
+## Projektstruktur
 
-The child writes a rotating `companion.log` and a temporary, URL-free `status.json` in the user's `LocalAppData/AudioLightSync`. If a stop request hangs, the tray terminates the child after ten seconds; in that exceptional case the final REST delivery cannot be guaranteed. The user verified the Windows tray operation and status icons on the PC.
+| Pfad | Inhalt |
+| --- | --- |
+| `custom_components/audio_light_sync/` | HA-Integration und Branding |
+| `companion/` | Windows-Audioanalyse, Tray und Kopplungsfenster |
+| `tools/build_marketplace_repository.py` | Paket für ein einzelnes Marketplace-Repository |
+| `tools/Build-WindowsInstaller.ps1` | Entwickler-Build für das Windows-Setup |
+| `tests/` | Isolierte Tests für Analyse, Protokoll und Pakete |
 
-## Publication work still open
-
-- Package the Windows audio companion so end users do not have to install Python modules by hand. The current source uses existing NumPy and soundcard installations. Raw audio remains on the PC.
-- Validate the offline HA installer on the user's actual HA system, then publish it as a release asset; add connection status and a smoother light-selection workflow.
-- Replace the one-time manual URL pairing and plain per-user local file with a polished pairing flow and protected Windows credential storage. The current PC code does not use a HA user token.
-- Verify changing thresholds and colors live, disconnect recovery, and command latency on the actual light.
-- Handle disconnects, startup, re-pairing, and credential rotation in the implementation.
-
-The offline installer is generated and tested in an isolated config directory; its use on the actual HA system still needs verification. This is a working local prototype, not a published release.
-
-## Initial behavior to retain
-
-- Audio source: Windows playback loopback, with input-device selection as a future option.
-- Bass analysis: short windows and adaptive gain over roughly 1–2 seconds; noise gate, fast attack, slower decay, and separate on/off thresholds. A logarithmic mapping remains an option to evaluate; it is not in the current binary detector.
-- Limit processing and light updates independently. The observed prototype uses short audio windows and caps light commands; the light's own response time is the practical limit.
-- Binary pulse/rest output. Allow Home Assistant users to set thresholds and both colors/brightness levels.
-
-No account secrets, broker passwords, or unredacted Home Assistant exports belong in this repository.
+Ein Testlauf auf dem Entwicklungsrechner: `py -m unittest discover -s tests -v`.
+Die Anforderungen an öffentliche Releases und die Ziel-Leuchten-Auswahl
+werden vor der Veröffentlichung auf beiden Plattformen praktisch geprüft.
