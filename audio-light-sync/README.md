@@ -1,0 +1,28 @@
+# Audio light sync
+
+A reusable project for driving a Home Assistant light from locally analyzed PC audio. The current proof of concept was tested with the Amaze Fun ceiling-light ring; see its [device directory](../devices/amaze-fun-ceiling-light/).
+
+## Verified prototype
+
+A Windows PC captures its playback through WASAPI loopback, measures the bass level, and switches the entire ring between two visibly distinct states: dim blue at rest and bright red for a pulse. A Home Assistant dashboard already exposes threshold, hue, and brightness helpers. The existing PC prototype calls Home Assistant with a user token; this is a test setup and is **not** the intended distribution model. A separate MQTT bridge draft exists but is not yet a verified replacement.
+
+The useful local controls are noise floor, minimum bass level, AGC trigger and release thresholds, rest/pulse hue, and rest/pulse brightness. Typical trial settings were blue at 10% and red at 100%; these are starting values, not calibrated defaults for every light or audio device.
+
+## Proposed publishable design — not implemented
+
+- Package the Windows audio companion so end users do not have to install Python modules by hand. Analyze audio on the PC; do not send raw audio to Home Assistant.
+- Provide a Home Assistant integration for pairing, controls, status, and light selection.
+- Give the PC a narrowly scoped pairing credential, not a Home Assistant user token. The PC reports a pulse or rest event outbound over the local network; Home Assistant applies the chosen colors and brightness to the selected light.
+- Keep audio and trigger settings editable from Home Assistant and synchronize the values that the PC needs to analyze audio.
+- Handle disconnects, startup, re-pairing, and credential rotation in the implementation.
+
+The transport, pairing contract, package format, and supported Home Assistant installation path still need validation. The proposed flow does not imply that these parts currently work.
+
+## Initial behavior to retain
+
+- Audio source: Windows playback loopback, with input-device selection as a future option.
+- Bass analysis: short windows and adaptive gain over roughly 1–2 seconds; noise gate, logarithmic response, fast attack, slower decay, and separate on/off thresholds.
+- Limit processing and light updates independently. The observed prototype uses short audio windows and caps light commands; the light's own response time is the practical limit.
+- Binary pulse/rest output. Allow Home Assistant users to set thresholds and both colors/brightness levels.
+
+No account secrets, broker passwords, or unredacted Home Assistant exports belong in this repository.
