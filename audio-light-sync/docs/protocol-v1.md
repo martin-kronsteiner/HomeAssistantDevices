@@ -1,6 +1,6 @@
 # Protocol v1 draft — PC ↔ Home Assistant
 
-**Design only.** Neither the Home Assistant receiver nor this transport is implemented or live-tested yet.
+**Draft contract.** The pure [receiver protocol core](../ha_receiver/protocol.py) now validates messages, sequences, session changes, settings responses, and timeout transitions. The Home Assistant webhook adapter and PC transport are not implemented or live-tested yet.
 
 ## Responsibilities
 
