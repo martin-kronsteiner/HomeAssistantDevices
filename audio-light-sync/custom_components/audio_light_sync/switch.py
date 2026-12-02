@@ -1,6 +1,7 @@
 """Enable or disable PC music pulses from Home Assistant."""
 
 from homeassistant.components.switch import SwitchEntity
+from homeassistant.helpers.device_registry import DeviceInfo
 
 from .const import DOMAIN
 
@@ -14,15 +15,15 @@ class AudioLightSyncSwitch(SwitchEntity):
 
     _attr_has_entity_name = True
     _attr_should_poll = False
-    _attr_name = "Music sync"
+    _attr_translation_key = "enabled"
 
     def __init__(self, entry, runtime):
         self._runtime = runtime
         self._attr_unique_id = f"{entry.entry_id}_enabled"
-        self._attr_device_info = {
-            "identifiers": {(DOMAIN, entry.entry_id)},
-            "name": "Audio Light Sync",
-        }
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, entry.entry_id)},
+            translation_key="audio_light_sync",
+        )
 
     @property
     def is_on(self):

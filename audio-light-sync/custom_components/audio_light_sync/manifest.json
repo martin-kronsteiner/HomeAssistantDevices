@@ -1,7 +1,7 @@
 {
   "domain": "audio_light_sync",
   "name": "Audio Light Sync",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "documentation": "https://github.com/martin-kronsteiner/HomeAssistantDevices/tree/main/audio-light-sync",
   "config_flow": true,
   "dependencies": ["webhook"],

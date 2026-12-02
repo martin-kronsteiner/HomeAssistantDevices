@@ -16,5 +16,25 @@
         "description": "Pairing path: {webhook_path}. Add this path to your Home Assistant internal HTTPS address. Treat the full address as a secret. To change the light in this preview, remove and add the integration again."
       }
     }
+  },
+  "device": {
+    "audio_light_sync": {"name": "Audio light sync"}
+  },
+  "entity": {
+    "switch": {
+      "enabled": {"name": "Music sync"}
+    },
+    "number": {
+      "noise_milli": {"name": "Noise floor"},
+      "peak_milli": {"name": "Minimum bass level"},
+      "trigger_percent": {"name": "Pulse above AGC"},
+      "release_percent": {"name": "Rest below AGC"},
+      "agc_seconds": {"name": "AGC decay"},
+      "pulse_hold_seconds": {"name": "Minimum pulse hold"},
+      "rest_hue": {"name": "Rest hue"},
+      "rest_brightness": {"name": "Rest brightness"},
+      "pulse_hue": {"name": "Pulse hue"},
+      "pulse_brightness": {"name": "Pulse brightness"}
+    }
   }
 }

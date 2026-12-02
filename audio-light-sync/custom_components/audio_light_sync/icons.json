@@ -1,0 +1,22 @@
+{
+  "entity": {
+    "switch": {
+      "enabled": {
+        "default": "mdi:music-note-off",
+        "state": {"on": "mdi:music-note"}
+      }
+    },
+    "number": {
+      "noise_milli": {"default": "mdi:volume-mute"},
+      "peak_milli": {"default": "mdi:waveform"},
+      "trigger_percent": {"default": "mdi:arrow-up-bold"},
+      "release_percent": {"default": "mdi:arrow-down-bold"},
+      "agc_seconds": {"default": "mdi:timer-sand"},
+      "pulse_hold_seconds": {"default": "mdi:timer-outline"},
+      "rest_hue": {"default": "mdi:palette"},
+      "rest_brightness": {"default": "mdi:brightness-4"},
+      "pulse_hue": {"default": "mdi:palette"},
+      "pulse_brightness": {"default": "mdi:brightness-7"}
+    }
+  }
+}

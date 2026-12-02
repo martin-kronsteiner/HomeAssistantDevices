@@ -1,6 +1,8 @@
 """Home Assistant controls for analysis thresholds and ring colors."""
 
 from homeassistant.components.number import NumberEntity, NumberMode
+from homeassistant.const import EntityCategory
+from homeassistant.helpers.device_registry import DeviceInfo
 
 from .const import DOMAIN, NUMBER_SETTINGS
 
@@ -18,22 +20,23 @@ class AudioLightSyncNumber(NumberEntity):
 
     _attr_has_entity_name = True
     _attr_should_poll = False
+    _attr_entity_category = EntityCategory.CONFIG
 
     def __init__(self, entry, runtime, key, spec):
         self._runtime = runtime
         self._key = key
-        name, minimum, maximum, step, unit, _default = spec
+        minimum, maximum, step, unit, _default = spec
         self._attr_unique_id = f"{entry.entry_id}_{key}"
-        self._attr_name = name
+        self._attr_translation_key = key
         self._attr_native_min_value = minimum
         self._attr_native_max_value = maximum
         self._attr_native_step = step
         self._attr_native_unit_of_measurement = unit
         self._attr_mode = NumberMode.SLIDER
-        self._attr_device_info = {
-            "identifiers": {(DOMAIN, entry.entry_id)},
-            "name": "Audio Light Sync",
-        }
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, entry.entry_id)},
+            translation_key="audio_light_sync",
+        )
 
     @property
     def native_value(self):

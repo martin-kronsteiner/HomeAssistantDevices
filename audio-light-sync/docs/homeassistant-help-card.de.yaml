@@ -1,0 +1,16 @@
+# Optional: in einem HA-Dashboard neben die Reglerkarte kopieren.
+# Die Standard-Geräteseite selbst kann keine Markdown-Karte enthalten.
+type: markdown
+title: Musikring · Hilfe
+content: |
+  **PC-Steuerung:** Starten/Stoppen im Windows-Infobereich.
+  **Musiksynchronisation:** Aktiviert die Reaktion auf Musik, wenn der PC läuft.
+
+  **Rauschgrenze / Bass-Mindestpegel:** Filtern Stille und Nebengeräusche.
+  **Impuls ab AGC / Ruhe unter AGC:** Schalten zwischen Impuls und Ruhe;
+  „Ruhe unter AGC“ muss niedriger sein.
+  **AGC-Abklingzeit:** Anpassung nach lauten Bässen.
+  **Impuls-Mindestdauer:** Verhindert sehr kurze Lichtblitze.
+
+  **Ruhe / Impuls:** Je ein Farbton und eine Helligkeit. Ein gut sichtbarer
+  Anfang ist Blau 10 % in Ruhe und Rot 100 % beim Impuls.

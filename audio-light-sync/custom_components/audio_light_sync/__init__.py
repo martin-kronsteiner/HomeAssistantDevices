@@ -35,7 +35,7 @@ class AudioLightSyncRuntime:
         self.watchdog_task = None
 
     def value(self, key):
-        return self.entry.options.get(key, NUMBER_SETTINGS[key][5])
+        return self.entry.options.get(key, NUMBER_SETTINGS[key][4])
 
     @property
     def enabled(self):
@@ -53,7 +53,7 @@ class AudioLightSyncRuntime:
         async with self.lock:
             options = {**self.entry.options, key: value}
             options["settings_version"] = options.get("settings_version", 0) + 1
-            probe = {name: options.get(name, spec[5])
+            probe = {name: options.get(name, spec[4])
                      for name, spec in NUMBER_SETTINGS.items()}
             try:
                 Controls(options.get("enabled", False),
