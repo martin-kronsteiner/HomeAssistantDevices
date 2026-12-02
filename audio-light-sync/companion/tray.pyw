@@ -126,6 +126,7 @@ class Tray:
         self.kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
         self.shell32 = ctypes.WinDLL("shell32", use_last_error=True)
         self._configure_apis()
+        self.icons = {}
         self.window_proc = WNDPROC(self._window_proc)
         self.hwnd = None
         self.process = None
@@ -156,8 +157,14 @@ class Tray:
             wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM,
         ]
         u.DefWindowProcW.restype = ctypes.c_ssize_t
-        u.LoadIconW.argtypes = [wintypes.HINSTANCE, ctypes.c_void_p]
-        u.LoadIconW.restype = wintypes.HICON
+        u.LoadImageW.argtypes = [
+            wintypes.HINSTANCE, wintypes.LPCWSTR, wintypes.UINT,
+            ctypes.c_int, ctypes.c_int, wintypes.UINT,
+        ]
+        u.LoadImageW.restype = wintypes.HICON
+        u.DestroyIcon.argtypes = [wintypes.HICON]
+        u.GetSystemMetrics.argtypes = [ctypes.c_int]
+        u.GetSystemMetrics.restype = ctypes.c_int
         u.CreatePopupMenu.restype = wintypes.HMENU
         u.AppendMenuW.argtypes = [
             wintypes.HMENU, wintypes.UINT, ctypes.c_size_t, wintypes.LPCWSTR,
@@ -189,15 +196,33 @@ class Tray:
         ]
         s.Shell_NotifyIconW.restype = wintypes.BOOL
 
+    def _load_icons(self):
+        size = (self.user32.GetSystemMetrics(49),
+                self.user32.GetSystemMetrics(50))  # SM_CXSMICON / SM_CYSMICON
+        icons = {}
+        try:
+            for state in ("stopped", "waiting", "active", "offline", "error"):
+                path = Path(__file__).with_name("icons") / (state + ".ico")
+                handle = self.user32.LoadImageW(
+                    None, str(path), 1, size[0], size[1], 0x10)  # IMAGE_ICON, LR_LOADFROMFILE
+                if not handle:
+                    raise OSError(ctypes.get_last_error(), f"Cannot load icon: {path}")
+                icons[state] = handle
+        except Exception:
+            for handle in icons.values():
+                self.user32.DestroyIcon(handle)
+            raise
+        return icons
+
     def _notify_data(self, state):
-        icon = {"active": 32516, "offline": 32515, "error": 32513}.get(state, 32512)
+        icon = self.icons.get(state, self.icons["waiting"])
         data = NOTIFYICONDATAW()
         data.cbSize = ctypes.sizeof(data)
         data.hWnd = self.hwnd
         data.uID = 1
         data.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP
         data.uCallbackMessage = WM_TRAY
-        data.hIcon = self.user32.LoadIconW(None, ctypes.c_void_p(icon))
+        data.hIcon = icon
         data.szTip = ("Audio Light Sync: " + self._label(state))[:127]
         return data
 
@@ -361,6 +386,7 @@ class Tray:
             self.kernel32.CloseHandle(mutex)
             return
         try:
+            self.icons = self._load_icons()
             instance = self.kernel32.GetModuleHandleW(None)
             window_class = WNDCLASSEXW()
             window_class.cbSize = ctypes.sizeof(window_class)
@@ -388,6 +414,8 @@ class Tray:
                 self.user32.TranslateMessage(ctypes.byref(message))
                 self.user32.DispatchMessageW(ctypes.byref(message))
         finally:
+            for handle in self.icons.values():
+                self.user32.DestroyIcon(handle)
             self.kernel32.CloseHandle(mutex)
 
 
