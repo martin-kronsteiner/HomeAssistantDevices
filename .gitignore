@@ -1,0 +1,16 @@
+# Python and local tooling
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+build/
+dist/
+
+# Local configuration and logs
+.env
+.env.*
+!.env.example
+*.log
+secrets.yaml
+*.key
+*.pem
