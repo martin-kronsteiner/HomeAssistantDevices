@@ -6,7 +6,8 @@ import sys
 import unittest
 
 
-MODULE = Path(__file__).resolve().parents[1] / "ha_receiver" / "protocol.py"
+MODULE = (Path(__file__).resolve().parents[1] / "custom_components"
+          / "audio_light_sync" / "protocol.py")
 spec = importlib.util.spec_from_file_location("receiver_protocol", MODULE)
 module = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = module
