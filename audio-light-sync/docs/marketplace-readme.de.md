@@ -40,7 +40,8 @@ Bestehende Einstellungen und die PC-Kopplung bleiben erhalten.
 Nach dem Neustart **Karte hinzufügen → Audio Light Sync** wählen oder im
 YAML-Editor einer Karte `type: custom:audio-light-sync-card` einfügen. Oben
 liegt Ein/Aus, darunter lassen sich die Einstellungen aufklappen. Die
-Ringfarben werden über Farbfelder ausgewählt. Die Karte übersetzt ihre Texte
+Ringfarben werden über Farbfelder ausgewählt. Titel und Zielgerät lassen sich
+bei Bedarf im visuellen Karteneditor ändern. Die Karte übersetzt ihre Texte
 nach der HA-Oberflächensprache (Deutsch/Englisch). Für UI-verwaltete Dashboards
 wird sie von der Integration automatisch bereitgestellt.
 

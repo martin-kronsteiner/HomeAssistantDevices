@@ -2,6 +2,9 @@
 const TEXT = {
   en: {
     title: "Music ring", enabled: "On / off", settings: "Settings",
+    picker: "Music sync with color selection and collapsible settings",
+    editorTitle: "Title (optional)", editorEntity: "Music sync switch (optional)",
+    editorEntityHelp: "Choose a switch when you have more than one Audio Light Sync device.",
     thresholds: "Bass thresholds", appearance: "Colors and brightness",
     noise_milli: "Noise floor", peak_milli: "Minimum bass level",
     trigger_percent: "Pulse above AGC", release_percent: "Rest below AGC",
@@ -15,6 +18,9 @@ const TEXT = {
   },
   de: {
     title: "Musikring", enabled: "Ein / Aus", settings: "Einstellungen",
+    picker: "Musikring mit Farbauswahl und aufklappbaren Einstellungen",
+    editorTitle: "Titel (optional)", editorEntity: "Musiksynchronisation (optional)",
+    editorEntityHelp: "Bei mehreren Audio-Light-Sync-Geräten den passenden Schalter wählen.",
     thresholds: "Bassschwellen", appearance: "Farben und Helligkeit",
     noise_milli: "Rauschgrenze", peak_milli: "Bass-Mindestpegel",
     trigger_percent: "Impuls ab AGC", release_percent: "Ruhe unter AGC",
@@ -35,8 +41,8 @@ const GROUPS = [
   ["appearance", ["rest_hue", "rest_brightness", "pulse_hue", "pulse_brightness"]],
 ];
 const CSS = `
-  :host { display: block; }
-  ha-card { overflow: hidden; color: var(--primary-text-color); }
+  :host { display: block; min-width: 0; }
+  ha-card { overflow: hidden; color: var(--primary-text-color); container-type: inline-size; }
   .row { display: flex; align-items: center; gap: 12px; padding: 14px 18px; }
   .top { border-bottom: 1px solid var(--divider-color); }
   .title { flex: 1; font-size: 19px; font-weight: 500; }
@@ -50,13 +56,17 @@ const CSS = `
   .expand { width: 100%; color: inherit; background: none; border: 0;
     text-align: left; cursor: pointer; font: inherit; }
   .expand:hover { background: var(--secondary-background-color); }
-  .chevron { margin-left: auto; font-size: 19px; }
+  .chevron { margin-left: auto; width: 24px; height: 24px;
+    color: var(--secondary-text-color); transition: transform .18s ease; }
+  .expand[aria-expanded="true"] .chevron { transform: rotate(180deg); }
   .detail { border-top: 1px solid var(--divider-color); padding: 4px 18px 16px; }
   h3 { font-size: 13px; font-weight: 600; margin: 20px 0 8px; }
-  .control { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(110px, 1fr) 55px;
+  .control { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 1fr) auto;
     align-items: center; gap: 9px; min-height: 43px; font-size: 14px; }
-  .control output { text-align: right; white-space: nowrap; }
-  input[type=range] { width: 100%; accent-color: var(--primary-color); cursor: pointer; }
+  .control label { min-width: 0; overflow-wrap: anywhere; }
+  .control output { text-align: right; white-space: nowrap; min-width: 42px;
+    font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; min-width: 0; accent-color: var(--primary-color); cursor: pointer; }
   .color { padding: 8px 0 12px; }
   .color label { display: block; font-size: 14px; margin-bottom: 8px; }
   .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -67,7 +77,14 @@ const CSS = `
   .swatch:focus-visible, button:focus-visible, input:focus-visible {
     outline: 2px solid var(--primary-color); outline-offset: 3px; }
   .message { padding: 18px; color: var(--secondary-text-color); }
-  @media (max-width: 420px) { .control { grid-template-columns: 1fr 95px 48px; } }
+  @container (max-width: 390px) {
+    .control { grid-template-columns: minmax(0, 1fr) auto; gap: 5px 8px;
+      padding: 6px 0; }
+    .control label { grid-column: 1 / -1; }
+    .control input { grid-column: 1; grid-row: 2; }
+    .control output { grid-column: 2; grid-row: 2; }
+    .swatch { width: 27px; height: 27px; }
+  }
 `;
 
 class AudioLightSyncCard extends HTMLElement {
@@ -101,9 +118,23 @@ class AudioLightSyncCard extends HTMLElement {
     }
   }
 
-  static getStubConfig() { return { type: "custom:audio-light-sync-card" }; }
+  static getStubConfig() { return {}; }
+  static getConfigForm() {
+    const language = document.documentElement.lang?.startsWith("de") ? "de" : "en";
+    const t = TEXT[language];
+    return {
+      schema: [
+        { name: "title", selector: { text: {} } },
+        { name: "entity", selector: { entity: {
+          filter: { integration: "audio_light_sync", domain: "switch" },
+        } } },
+      ],
+      computeLabel: (field) => field.name === "title" ? t.editorTitle : t.editorEntity,
+      computeHelper: (field) => field.name === "entity" ? t.editorEntityHelp : undefined,
+    };
+  }
   getCardSize() { return this._expanded ? 9 : 2; }
-  getGridOptions() { return { columns: 6, rows: this._expanded ? 9 : 2, min_rows: 2 }; }
+  getGridOptions() { return { columns: 9, min_columns: 6, rows: "auto" }; }
 
   _entities() {
     const registry = Object.values(this._hass.entities || {});
@@ -221,7 +252,9 @@ class AudioLightSyncCard extends HTMLElement {
     const expand = this._element("button", "row expand", t.settings);
     expand.type = "button";
     expand.setAttribute("aria-expanded", String(this._expanded));
-    expand.append(this._element("span", "chevron", this._expanded ? "⌃" : "⌄"));
+    const chevron = this._element("ha-icon", "chevron");
+    chevron.setAttribute("icon", "mdi:chevron-down");
+    expand.append(chevron);
     expand.addEventListener("click", () => {
       this._expanded = !this._expanded;
       this._render();
@@ -247,8 +280,11 @@ if (!customElements.get("audio-light-sync-card")) {
 }
 window.customCards = window.customCards || [];
 if (!window.customCards.some(card => card.type === "audio-light-sync-card")) {
+  const language = document.documentElement.lang?.startsWith("de") ? "de" : "en";
   window.customCards.push({
     type: "audio-light-sync-card", name: "Audio Light Sync",
-    description: "Music ring with collapsible settings and color swatches",
+    preview: true,
+    description: TEXT[language].picker,
+    documentationURL: "https://github.com/martin-kronsteiner/AudioLightSync/blob/main/docs/dashboard-card.de.md",
   });
 }

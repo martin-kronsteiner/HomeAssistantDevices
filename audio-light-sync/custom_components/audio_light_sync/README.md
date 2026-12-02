@@ -1,9 +1,9 @@
-# Audio Light Sync: experimental HA adapter
+# Audio Light Sync: Home Assistant integration
 
-This source is for a custom Home Assistant integration. It is not yet a release.
+This source is for the custom Home Assistant integration.
 It has no third-party Python requirements on the HA host and does not require
 MQTT. The Windows companion and HA light control were verified in HomeOffice
-on 2026-12-02; packaging for other users is still in development.
+on 2026-12-02.
 
 The config flow selects one color-capable light and generates a random,
 local-only webhook ID. The integration creates an enable switch and ten number
@@ -18,8 +18,8 @@ Entity and device names are translated in English and German through
 `icons.json`. The Music sync switch stays in **Controls**; the ten numeric
 settings use the **Configuration** entity category. Home Assistant's device
 page sorts each category by localized entity name, so this integration cannot
-specify a custom row order there. Version 0.1.4 bundles a separate dashboard
-card with a switch, collapsible settings, and color swatches; it registers
+specify a custom row order there. Version 0.1.5 bundles a dashboard card with
+switch, collapsible settings, color swatches, and a visual editor. It registers
 itself for UI-managed dashboard resources. Existing entity unique IDs and saved values stay
 the same after this change; user-customized entity names and icons take
 precedence over integration defaults.
@@ -38,17 +38,15 @@ The complete webhook URL is a secret and must never be committed or logged.
 
 ## Installation
 
-For publication, the integration is packaged as a separate Marketplace
-repository. On Home Assistant 2026.11 or later, users add that public GitHub
-repository as a custom **Integration**, select **Install**, then add **Audio
-Light Sync** under Devices & Services and choose a color-capable light. The
-source monorepo remains private until publication, so that one-click route
-cannot be tested against a public repository yet. The
-[end-user guide](../../docs/marketplace-readme.de.md) describes the intended
-flow. The package builder is `tools/build_marketplace_repository.py`.
+The integration is published in the separate
+[AudioLightSync Marketplace repository](https://github.com/martin-kronsteiner/AudioLightSync).
+On Home Assistant 2026.11 or later, add that repository from a link and install
+it from the Marketplace. Then add **Audio Light Sync** under Devices & Services
+and choose a color-capable light. The
+[end-user guide](../../docs/marketplace-readme.de.md) describes the flow.
+The package builder is `tools/build_marketplace_repository.py`.
 
-For the existing private development installation, the offline installer
-remains available as
+For offline recovery of an older version, the 0.1.4 installer remains available as
 [dist/audio-light-sync-ha-0.1.4-install.sh](../../dist/audio-light-sync-ha-0.1.4-install.sh).
 If needed, transfer it to Home Assistant's `/config` directory and run:
 
@@ -93,4 +91,4 @@ Maintainers regenerate it after integration changes with
 
 The live audio-to-light path was verified against HA Core 2026.10.4. The
 translation, entity-category, and icon update was verified on HA Core 2026.11.3.
-The new reconfigure flow and dashboard card still need live checks.
+The reconfigure flow and dashboard card are under live usability review.
