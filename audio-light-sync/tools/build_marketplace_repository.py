@@ -32,6 +32,8 @@ def build(destination: Path) -> Path:
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
     shutil.copyfile(PROJECT / "docs" / "marketplace-readme.de.md", destination / "README.md")
+    (destination / "docs").mkdir()
+    shutil.copyfile(PROJECT / "docs" / "controls.de.md", destination / "docs" / "controls.de.md")
     (destination / "hacs.json").write_text(json.dumps({
         "name": "Audio Light Sync",
         "homeassistant": "2026.11.0",

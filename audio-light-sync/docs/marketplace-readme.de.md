@@ -66,7 +66,7 @@ Die Regler für Rauschgrenze, Bass-Mindestpegel, AGC, Impulsdauer, Farbton und
 Helligkeit stehen auf der Geräteseite unter **Konfiguration**. Höhere
 Rauschgrenze und höherer Bass-Mindestpegel vermindern Fehlauslösungen;
 „Impuls ab AGC“ muss über „Ruhe unter AGC“ liegen. Der PC übernimmt Änderungen
-während der Wiedergabe. Die [ausführliche Reglerhilfe](https://github.com/martin-kronsteiner/HomeAssistantDevices/blob/main/audio-light-sync/docs/controls.de.md)
+während der Wiedergabe. Die [ausführliche Reglerhilfe](docs/controls.de.md)
 erklärt jeden Wert.
 
 Wenn keine Lichtreaktion sichtbar ist: den PC-Status im Infobereich,

@@ -31,7 +31,9 @@ jobs:
       - name: Smoke bundled companion
         shell: pwsh
         run: |
-          & ./audio-light-sync/dist/AudioLightSync/AudioLightSync.exe --self-check
+          $report = Join-Path $env:RUNNER_TEMP 'audio-light-sync-smoke.txt'
+          & ./audio-light-sync/dist/AudioLightSync/AudioLightSync.exe --self-check $report
+          if (Test-Path -LiteralPath $report) { Get-Content -LiteralPath $report }
           if ($LASTEXITCODE -ne 0) { throw 'Bundled companion self-check failed.' }
       - uses: actions/upload-artifact@v4
         with:

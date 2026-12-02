@@ -9,7 +9,9 @@ Private development repository for Home Assistant device configurations, integra
 
 ## Current status
 
-A local proof of concept drives the ceiling-light ring from Windows loopback audio. The planned publishable version is still in design and is not released. Its intended flow is: the PC analyzes audio locally and reports `pulse` or `rest`; Home Assistant keeps the controls and drives the light. The PC must not need a Home Assistant user token.
+[Audio Light Sync](audio-light-sync/README.md) is verified on the HomeOffice ceiling-light ring through HA integration version 0.1.2. The current source version 0.1.3 adds a color-capable target check and a way to reconfigure the light while keeping the PC pairing.
+
+The Windows setup builds on GitHub Actions and includes its runtime dependencies, start-menu entries, optional autostart, and uninstall. A real Windows installation test is still pending. The Marketplace repository package can be generated from this monorepo, but the Marketplace requires a separate public installation repository; this source repository remains private for now. See the [function and installation guide](audio-light-sync/README.md).
 
 ## Repository hygiene
 
