@@ -6,7 +6,11 @@ $ErrorActionPreference = 'Stop'
 $project = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $venv = Join-Path $project '.build-venv'
 $venvPython = Join-Path $venv 'Scripts\python.exe'
-$manifest = Get-Content -LiteralPath (Join-Path $project 'custom_components\audio_light_sync\manifest.json') -Raw | ConvertFrom-Json
+$versionFile = Join-Path $project 'companion\VERSION'
+$appVersion = (Get-Content -LiteralPath $versionFile -Raw).Trim()
+if ($appVersion -notmatch '^\d+\.\d+\.\d+$') {
+    throw "Invalid Windows app version in $versionFile"
+}
 
 if (-not (Test-Path -LiteralPath $venvPython)) {
     & $Python -m venv $venv
@@ -35,6 +39,6 @@ if (-not $compiler) {
     $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
 }
 if (-not (Test-Path -LiteralPath $compiler)) { throw 'Inno Setup 6 (ISCC.exe) is required on the build PC.' }
-& $compiler "/DAppVersion=$($manifest.version)" (Join-Path $project 'tools\AudioLightSync.iss')
+& $compiler "/DAppVersion=$appVersion" (Join-Path $project 'tools\AudioLightSync.iss')
 if ($LASTEXITCODE -ne 0) { throw 'Windows installer compilation failed.' }
-Write-Host (Join-Path $dist "windows\AudioLightSync-Setup-$($manifest.version).exe")
+Write-Host (Join-Path $dist "windows\AudioLightSync-Setup-$appVersion.exe")
