@@ -29,7 +29,7 @@ py companion/loopback_preview.py --duration 20
 
 It prints only `PULSE` and `REST` transitions. It uses the current HA helper reference values as command-line defaults, but it does not read them from HA. It requires the already installed NumPy and soundcard packages. No audio, events, or credentials are sent from this preview. A live test on Windows is still required.
 
-Transport and HA-side configuration delivery remain to be implemented. The proposed request/response contract is in [the protocol design](docs/protocol-v1.md).
+The [HA receiver protocol core](ha_receiver/protocol.py) now validates requests, returns settings, rejects replayed messages, and restores the resting state on timeout. It has no Home Assistant runtime dependency yet. Nine local tests cover the detector and protocol. The Home Assistant webhook adapter and PC transport remain to be implemented; see [the protocol design](docs/protocol-v1.md).
 
 ## Proposed publishable design — not implemented
 
