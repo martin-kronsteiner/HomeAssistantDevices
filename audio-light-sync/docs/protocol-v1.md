@@ -1,6 +1,6 @@
 # Protocol v1 draft — PC ↔ Home Assistant
 
-**Draft contract.** The [receiver protocol and experimental HA adapter](../custom_components/audio_light_sync/) implement the HA side in source form. The adapter loaded in the HomeOffice HA instance and the [Windows sender](../companion/live.py) drove the ring in a 30-second music test on 2026-12-02. The subsequent duplicate-report fix is tested locally but has not yet been rerun on Windows.
+**Draft contract.** The [receiver protocol and experimental HA adapter](../custom_components/audio_light_sync/) implement the HA side in source form. The adapter loaded in the HomeOffice HA instance and the [Windows sender](../companion/live.py) drove the ring in a 30-second music test on 2026-12-02. A follow-up Windows run confirmed that the duplicate-report fix removed consecutive duplicate `PULSE` lines and that changing pulse hue in HA changed the ring color.
 
 ## Responsibilities
 
@@ -61,4 +61,4 @@ Home Assistant documents that a webhook ID is effectively a password and that lo
 - [Home Assistant webhook reference](https://www.home-assistant.io/triggers/webhook/)
 - [Home Assistant integration security guide](https://contributors.home-assistant.io/security/guides/integrations/)
 
-Open implementation choices: a polished pairing experience, Windows credential encryption, status display, and credential rotation. The current code stores the scoped webhook URL in the Windows user's LocalAppData as plain JSON; it does not store a HA user token. The HA startup, UI controls, local HTTPS pairing, and live pulse/rest light control were checked in HomeOffice. Dynamic control edits, reconnects, and timeout recovery remain to be tested.
+Open implementation choices: a polished pairing experience, Windows credential encryption, status display, and credential rotation. The current code stores the scoped webhook URL in the Windows user's LocalAppData as plain JSON; it does not store a HA user token. The HA startup, UI controls, local HTTPS pairing, and live pulse/rest light control were checked in HomeOffice. A live hue edit and settings-version delivery were verified. Threshold edits, reconnects, and timeout recovery remain to be tested.
