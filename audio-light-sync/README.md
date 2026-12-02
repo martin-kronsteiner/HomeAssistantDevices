@@ -33,7 +33,21 @@ It prints only `PULSE` and `REST` transitions. It uses the current HA helper ref
 
 The [Home Assistant adapter](custom_components/audio_light_sync/) loaded in the HomeOffice HA instance, created the **Music sync** switch and ten controls, and paired over the local HTTPS webhook. The [Windows companion](companion/live.py) ran for 30 seconds from the ASUS PB287Q loopback. With the HA switch enabled, the user confirmed that the ring responded to music and the console reported alternating `PULSE` and `REST` states. No HA user token was entered on the PC. The companion stores the scoped webhook URL in the Windows user's LocalAppData as plain JSON.
 
-The [receiver protocol](custom_components/audio_light_sync/protocol.py) and PC sender now suppress duplicate state reports after coalescing short transitions. The revised sender has passed 18 isolated tests; the live run above used the previous sender build. Live threshold edits, disconnect recovery, command latency, and the revised duplicate suppression still need verification. See [the protocol design](docs/protocol-v1.md).
+A second 30-second run with the revised sender showed alternating `PULSE`/`REST` without consecutive duplicate `PULSE` reports. HA settings versions 5–8 reached the PC while music played, and changing the pulse hue visibly changed the ring color. Eighteen isolated tests pass. Live threshold edits, disconnect recovery, and command latency still need verification. See [the protocol design](docs/protocol-v1.md).
+
+## Windows sign-in startup (experimental)
+
+[The startup runner](companion/startup.pyw) can keep the already paired companion running without a console. It waits for the HA switch and writes a rotating log under the Windows user's `LocalAppData/AudioLightSync`. [The per-user setup script](tools/Set-AudioLightSyncAutostart.ps1) manages only the `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run` entry named `AudioLightSync`; it does not change HA or install Python packages.
+
+From the `audio-light-sync` directory in PowerShell:
+
+```powershell
+.\tools\Set-AudioLightSyncAutostart.ps1 -Mode Status
+.\tools\Set-AudioLightSyncAutostart.ps1 -Mode Enable
+.\tools\Set-AudioLightSyncAutostart.ps1 -Mode Disable
+```
+
+Enabling takes effect at the next Windows sign-in. Keep the repository at the same path and avoid starting a second manual companion. The source now uses a Windows session mutex to reject a duplicate process. This startup path has passed syntax checks only; it has **not** yet been exercised on Windows.
 
 ## Publication work still open
 
