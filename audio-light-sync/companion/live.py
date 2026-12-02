@@ -73,6 +73,7 @@ class StateWorker:
         self.pending = None
         self.closing = False
         self.last_sent = None
+        self.in_flight = None
         self.session = secrets.token_hex(16)
         self.sequence = 0
         self.thread = threading.Thread(target=self._run, daemon=True)
@@ -89,7 +90,10 @@ class StateWorker:
             raise ValueError("Invalid state")
         with self.condition:
             if not self.closing:
-                self.pending = state
+                # Compare with an active request when one is in flight: the
+                # last acknowledged state is then no longer the next HA state.
+                target = self.in_flight if self.in_flight is not None else self.last_sent
+                self.pending = None if state == target else state
                 self.condition.notify()
 
     def stop(self):
@@ -107,6 +111,8 @@ class StateWorker:
         while True:
             with self.condition:
                 now = time.monotonic()
+                if self.pending is not None and self.pending == self.last_sent:
+                    self.pending = None
                 if self.closing and self.pending is None:
                     return
                 can_send = self.pending is not None and now - last_state_at >= STATE_GAP
@@ -114,6 +120,7 @@ class StateWorker:
                     state = self.pending
                     self.pending = None
                     kind = "state"
+                    self.in_flight = state
                 elif not self.closing and now >= next_poll:
                     state = None
                     kind = "poll"
@@ -136,6 +143,7 @@ class StateWorker:
                     self.connected = False
                     self.pending = None
                     self.last_sent = None
+                    self.in_flight = None
                     self.session = secrets.token_hex(16)
                     self.sequence = 0
                     next_poll = time.monotonic() + POLL_INTERVAL
@@ -148,11 +156,14 @@ class StateWorker:
             with self.condition:
                 self.enabled = enabled
                 self.connected = True
+                if not enabled:
+                    self.pending = None
                 if version != self.version:
                     self.settings = settings
                     self.version = version
                 if kind == "state":
                     last_state_at = time.monotonic()
+                    self.in_flight = None
                     self.last_sent = state if enabled else None
                     if enabled:
                         print(f"Ring {state.upper()}", flush=True)
