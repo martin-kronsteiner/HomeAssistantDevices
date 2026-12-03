@@ -33,6 +33,12 @@ als Dashboard hinzufügen; bei der Version derzeit `main` wählen (siehe
 Installations-Repository; dessen Integration entsteht aus
 `audio-light-sync/tools/build_marketplace_repository.py`.
 
+Das [Geräteprofil](devices/amaze-fun-ceiling-light/tuya-local/amaze_fun_ceiling_light.yaml)
+ist zusätzlich im [Tuya-Local-Fork](https://github.com/martin-kronsteiner/tuya-local)
+enthalten. Für eine Neuinstallation lässt sich dieser Fork als Integration
+aus dem Marketplace installieren. Die Dashboard-Karte bleibt eine eigene
+Marketplace-Installation.
+
 ## Mitwirken
 
 Bitte keine Home-Assistant-Tokens, Webhook-Adressen, Tuya-Schlüssel,

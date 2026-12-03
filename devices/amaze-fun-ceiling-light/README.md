@@ -16,50 +16,42 @@ Firmware- und Produktvarianten sind noch nicht geprüft.
 
 ## Tuya Local und Geräteprofil installieren
 
-Das Profil ist im [Beitragszweig für Tuya Local](https://github.com/martin-kronsteiner/tuya-local/tree/add-amaze-fun-ceiling-light/custom_components/tuya_local/devices)
-vorbereitet. Erst **nach Aufnahme durch Tuya Local und einem entsprechenden
-Update** entfällt das manuelle Einspielen des Profils. Bis dahin gilt Schritt 2
-als Übergang für diese Produkt-ID.
+Für eine **Neuinstallation ohne Dateikopieren** im Home-Assistant-Marketplace
+unter **Aus Link hinzufügen** den öffentlichen
+[Tuya-Local-Fork mit Geräteprofil](https://github.com/martin-kronsteiner/tuya-local)
+als **Integration** eintragen und installieren. Der Fork enthält das Profil
+bereits im Integrationsordner. Da der Fork keine GitHub-Releases hat, verwendet
+der Marketplace dessen Hauptzweig. Das ist eine eigene Variante von Tuya Local:
+Aktualisierungen des Originals erscheinen im Fork erst nach dessen Abgleich.
 
-1. [Tuya Local](https://github.com/make-all/tuya-local) im Home-Assistant-
-   Marketplace installieren. Wenn die Integration bereits läuft, diesen
-   Schritt überspringen.
-2. Bis zur Aufnahme in ein Tuya-Local-Update: Die Datei
-   [`amaze_fun_ceiling_light.yaml`](tuya-local/amaze_fun_ceiling_light.yaml)
-   in Home Assistant unter
-   `/config/custom_components/tuya_local/devices/amaze_fun_ceiling_light.yaml`
-   ablegen. Nach einem Tuya-Local-Update mit dem Profil diesen Schritt
-   überspringen. Ein eventuell vorhandenes gleichnamiges Profil vorher
-   vergleichen und sichern. **Nur diese YAML-Datei** kopieren, keine Geräte-Diagnose oder
-   Konfiguration mit lokalen Schlüsseln.
-3. Home Assistant neu starten. Unter **Einstellungen → Geräte & Dienste →
+1. Home Assistant nach der Installation der Integration neu starten, falls
+   der Marketplace dies verlangt. Unter **Einstellungen → Geräte & Dienste →
    Tuya Local → Gerät hinzufügen** die Leuchte einrichten. Tuya Local fragt
    dabei nach den zum eigenen Gerät gehörenden Verbindungsdaten; diese gehören
    ausschließlich in die private HA-Konfiguration. Im zweiten Schritt das
    Geräteprofil **Ceiling light with RGB ring** auswählen, falls es nicht
    automatisch erkannt wird. Eine bereits eingerichtete Leuchte nicht ein
    zweites Mal hinzufügen.
-4. Prüfen, ob in HA ein `switch.*`-Eintrag **Main power** und zwei
+2. Prüfen, ob in HA ein `switch.*`-Eintrag **Main power** und zwei
    `light.*`-Entitäten vorhanden sind: **White** schaltet das weiße Licht,
    **Ring** steuert den Farbring. Der gemeinsame Schalter verwendet DP20.
    Bei unserem Gerät hießen die Licht-Entitäten
    `light.homeoffice_ceiling_light_white` und
    `light.homeoffice_ceiling_light_ring`; die Namen können anders lauten.
-   Bei einer bestehenden Installation mit einem älteren Profilstand das
-   Geräteprofil aktualisieren und Tuya Local beziehungsweise Home Assistant
-   neu starten, damit die Schalter-Entität angelegt wird. Die tatsächliche
-   `switch.*`-ID im Entitätenverzeichnis nachsehen.
+   Die tatsächlichen IDs im Entitätenverzeichnis nachsehen.
 
-Tuya Local bezieht Geräteprofile aus seinem eigenen `devices`-Verzeichnis.
-Dieses Sammel-Repository lässt sich daher **nicht** als zusätzlicher
-Tuya-Local-Gerätekatalog im Marketplace installieren. Nach einem Update von
-Tuya Local prüfen, ob die manuell kopierte Datei noch vorhanden ist; falls
-nötig erneut kopieren. Für eine dauerhafte Aufnahme gehört das Profil als
-[Beitrag zu Tuya Local](https://github.com/make-all/tuya-local#contributing)
-in dessen Geräteverzeichnis. Dort wird nur das Geräteprofil benötigt, nicht
-unsere Dashboard-Karte. Das Projekt verlangt für neue Geräte auch die lokalen
-DP-Daten zur Prüfung; Diagnoseexporte vorher um Schlüssel, Geräte-ID und
-Netzwerkdaten bereinigen.
+**Bereits offiziell installiertes Tuya Local:** Beide Marketplace-Repositories
+verwenden denselben Integrationsnamen `tuya_local` und können nicht gleichzeitig
+installiert werden. Eine bestehende Installation daher nicht für diesen
+Installationsweg einfach überschreiben. Das bestätigte Profil kann vorläufig
+als [einzelne YAML-Datei](tuya-local/amaze_fun_ceiling_light.yaml) unter
+`/config/custom_components/tuya_local/devices/` abgelegt werden. Eine solche
+Datei kann bei Updates der offiziellen Integration verschwinden. Vor einem
+Wechsel zum Fork HA-Backup erstellen und die Auswirkungen auf bestehende
+Tuya-Local-Geräte prüfen. Der [Beitragszweig](https://github.com/martin-kronsteiner/tuya-local/tree/add-amaze-fun-ceiling-light)
+ist vorbereitet; das Upstream-Repository beschränkt derzeit neue Pull Requests
+auf Mitarbeitende. Für eine spätere Aufnahme in das Original werden nur das
+Geräteprofil und bereinigte lokale DP-Daten benötigt, nicht die Dashboard-Karte.
 
 ## Dashboard-Karte hinzufügen
 
