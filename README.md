@@ -27,8 +27,9 @@ Bedienung und bekannte Grenzen.
 Dieses Sammel-Repository ist als Dashboard-Plugin für die
 [Deckenleuchten-Karte](dist/ceiling-light-control-card.js) eingerichtet:
 **Marketplace → Aus Link hinzufügen** und dieses öffentliche Repository
-als Dashboard hinzufügen; bei der Version derzeit `main` wählen (siehe
-[Lampenanleitung](devices/amaze-fun-ceiling-light/README.md)). Die Karte braucht weder `card-mod` noch
+als Dashboard hinzufügen. Die neueste Karten-Release enthält die benötigte
+JavaScript-Datei (siehe [Lampenanleitung](devices/amaze-fun-ceiling-light/README.md)).
+Die Karte braucht weder `card-mod` noch
 `expander-card`. Für Audio Light Sync gibt es weiterhin das separate
 Installations-Repository; dessen Integration entsteht aus
 `audio-light-sync/tools/build_marketplace_repository.py`.

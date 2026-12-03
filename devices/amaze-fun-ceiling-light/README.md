@@ -61,15 +61,15 @@ Repository-Stamm macht es als Dashboard-Plugin installierbar. In Home
 Assistant unter **Einstellungen → Marketplace → Aus Link hinzufügen**
 `https://github.com/martin-kronsteiner/HomeAssistantDevices` eingeben,
 bei Bedarf als Typ **Dashboard** wählen und das Repository hinzufügen.
-Bei der Installation als Version ausdrücklich **`main`** wählen: Die derzeit
-neueste GitHub-Release dieses Sammel-Repositorys ist ein älterer Windows-
-Installer und enthält die Karte noch nicht. Danach den Browser neu laden.
+Bei der Installation die neueste Karten-Release
+**`ceiling-light-control-card-v1.0.0`** auswählen. Sie enthält die Karte.
+Danach den Browser neu laden.
 Der Marketplace registriert die JavaScript-Ressource selbst; keine JS-Datei
 nach `/config/www` kopieren und keine Ressource von Hand anlegen. Bei einer
 vorhandenen Testinstallation die selbst angelegte Ressource
 `/local/ceiling-light-control-card.js` entfernen, bevor beide Varianten
-parallel geladen werden. Die Auswahl `main` ist eine Übergangslösung, solange
-die Windows-Releases die Karte nicht als Asset mit ausliefern.
+parallel geladen werden. Künftige Windows-Releases liefern die Karte ebenfalls
+als Asset mit aus.
 
 Unter **Dashboard bearbeiten → Karte hinzufügen → Manuell** den Inhalt von
 [`ceiling_light_card.yaml`](home-assistant/ceiling_light_card.yaml) einfügen.
