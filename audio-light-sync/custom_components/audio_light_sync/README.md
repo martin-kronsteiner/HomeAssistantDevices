@@ -45,7 +45,12 @@ On Home Assistant 2026.11 or later, add that repository from a link and install
 it from the Marketplace. Then add **Audio Light Sync** under Devices & Services
 and choose a color-capable light. The
 [end-user guide](../../docs/marketplace-readme.de.md) describes the flow.
-The package builder is `tools/build_marketplace_repository.py`.
+The package builder is `tools/build_marketplace_repository.py`. New users can
+follow the
+[installation guide](https://github.com/martin-kronsteiner/AudioLightSync#readme);
+no terminal commands or file copying are needed for the normal installation.
+
+### Offline recovery for developers
 
 For offline recovery of an older version, the 0.1.4 installer remains available as
 [dist/audio-light-sync-ha-0.1.4-install.sh](../../dist/audio-light-sync-ha-0.1.4-install.sh).
@@ -73,9 +78,7 @@ New users add **Audio Light Sync** under **Settings → Devices & services** and
 select their color-capable ring light. The integration entry's **Reconfigure**
 menu can change that light without losing settings or the PC pairing.
 
-When the repository is public, this same one-file installer can be attached
-to a release so users can download it without building it themselves.
-Maintainers regenerate it after integration changes with
+Maintainers can regenerate the offline installer after integration changes with
 `py tools/build_ha_installer.py` from the `audio-light-sync` directory.
 
 ## First local setup

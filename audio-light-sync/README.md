@@ -7,10 +7,11 @@ gewählte Leuchte mit zwei einstellbaren Farben und Helligkeiten. Audiodaten
 werden nicht übertragen; ein HA-Benutzer-Token wird am PC nicht benötigt.
 
 Der HomeOffice-Test mit dem Ring der Amaze-Fun-Deckenleuchte ist erfolgreich.
-Die manuell installierte HA-Version 0.1.2 einschließlich Logo,
-Übersetzungen und Musiksynchronisation wurde am 2. Dezember 2026 geprüft.
-Version 0.1.8 verbessert die integrierte Dashboard-Karte und wird über das
-separate Marketplace-Repository bereitgestellt.
+Die [Anleitung für Endnutzer](docs/marketplace-readme.de.md) führt durch die
+Installation der HA-Integration, der Dashboard-Karte und der Windows-App.
+Die HA-Integration wird über das
+[separate Marketplace-Repository](https://github.com/martin-kronsteiner/AudioLightSync)
+bereitgestellt; die Windows-App hat eigene Versionsnummern.
 
 ## Bedienung
 
@@ -32,11 +33,9 @@ Ab HA-Integration 0.1.4 ist die Karte **Audio Light Sync** im Kartenkatalog
 verfügbar. Sie hat oben Ein/Aus, darunter eine aufklappbare Zeile
 **Einstellungen**. Ruhe- und Impulsfarben wählt man aus benannten Farbfeldern
 statt über Farbton-Gradwerte. Die Karte verwendet die HA-Oberflächensprache
-(Deutsch oder Englisch) und benötigt kein weiteres Kartenpaket. Version 0.1.6
-zeigt den geteilten Musikschalter in der gewählten Ruhefarbe, passend zur
-Deckenleuchten-Karte. Version 0.1.8 zeigt „Musikring“ wie den Titel der
-Deckenleuchten-Karte und setzt die Abschnittstitel etwas zurück. Der visuelle
-Editor bleibt erhalten.
+(Deutsch oder Englisch) und benötigt kein weiteres Kartenpaket. Der geteilte
+Musikschalter zeigt die gewählte Ruhefarbe; Titel und Abschnittstitel passen
+zur Deckenleuchten-Karte. Der visuelle Editor bleibt erhalten.
 
 [Karte einrichten (Deutsch)](docs/dashboard-card.de.md) ·
 [Card setup (English)](docs/dashboard-card.en.md)
@@ -54,29 +53,14 @@ gewechselt werden; PC-Kopplung und Regler bleiben erhalten.
 ## Home Assistant über den Marketplace installieren
 
 Home Assistant 2026.11 und neuer hat einen eingebauten Marketplace. Unter
-**Einstellungen → Marketplace → Von Link hinzufügen** die öffentliche URL
+**Einstellungen → Marketplace → Über Link hinzufügen** die öffentliche URL
 `https://github.com/martin-kronsteiner/AudioLightSync` hinzufügen, das
 Repository öffnen und **Installieren** wählen. Anschließend unter
 **Geräte & Dienste → Integration
 hinzufügen → Audio Light Sync** die Ziel-Leuchte wählen. Die vollständige
 [Anleitung für Endnutzer](docs/marketplace-readme.de.md) ist Bestandteil des
-vorbereiteten Marketplace-Pakets.
-
-Für das öffentliche Installations-Repository wird aus diesem Projekt ein Paket mit
-genau einer Integration in der geforderten Stammstruktur erzeugt:
-
-```powershell
-py tools/build_marketplace_repository.py --repository martin-kronsteiner/AudioLightSync
-```
-
-Das Ergebnis liegt in `dist/marketplace-repository/` mit `hacs.json`, README
-und `custom_components/audio_light_sync/`. Das Sammel-Repository bleibt die
-Quelle für mehrere Geräte; das einzelne Installations-Repository enthält nur
-die HA-Integration. `--repository` setzt die
-Dokumentations- und Issue-Links auf dieses öffentliche Repository. Die bestehende
-[Offline-Installationsdatei](dist/audio-light-sync-ha-0.1.4-install.sh) bleibt
-für Entwicklung und Wiederherstellung erhalten, ist aber nicht der geplante
-Endnutzerweg.
+vorbereiteten Marketplace-Pakets. Die Karte wird von der Integration selbst
+bereitgestellt; es ist keine zusätzliche Dashboard-Installation nötig.
 
 ## Windows-Installation
 
@@ -134,3 +118,17 @@ Eine bereits laufende ältere Tray-Instanz vor dem Test des Setups über
 Ein Testlauf auf dem Entwicklungsrechner: `py -m unittest discover -s tests -v`.
 Die Anforderungen an öffentliche Releases und die Ziel-Leuchten-Auswahl
 werden vor der Veröffentlichung auf beiden Plattformen praktisch geprüft.
+
+## Für Entwickler: Marketplace-Paket bauen
+
+Das separate Installations-Repository enthält genau eine HA-Integration.
+Sein Paket wird aus diesem Quell-Repository erzeugt:
+
+```powershell
+py tools/build_marketplace_repository.py --repository martin-kronsteiner/AudioLightSync
+```
+
+Das Ergebnis liegt in `dist/marketplace-repository/` mit `hacs.json`, README
+und `custom_components/audio_light_sync/`. Die ältere
+[Offline-Installationsdatei](dist/audio-light-sync-ha-0.1.4-install.sh) bleibt
+nur für Entwicklung und Wiederherstellung erhalten.
