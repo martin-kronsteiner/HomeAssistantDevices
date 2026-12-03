@@ -1,18 +1,17 @@
-# Create a Light Group helper containing White and Ring first. Replace all
-# three example IDs with the actual group and Tuya Local entity IDs.
-# Requires card-mod for the shared frame and cool color-temperature gradient.
-type: custom:mod-card
+# Create a Light Group helper containing White and Ring first. Replace the
+# group ID with its HA entity ID. White and Ring below use the HomeOffice IDs.
+# Card-mod is optional for the shared frame and cooler color slider.
+type: vertical-stack
 card_mod:
   style: |
-    ha-card {
+    :host {
+      display: block;
       background: var(--ha-card-background, var(--card-background-color));
       border: 1px solid var(--divider-color);
       border-radius: var(--ha-card-border-radius, 12px);
       padding: 12px;
     }
-card:
-  type: vertical-stack
-  cards:
+cards:
   - type: tile
     entity: light.ceiling_light_all
     name: Deckenleuchte · Hauptschalter
@@ -34,7 +33,7 @@ card:
     square: false
     cards:
       - type: tile
-        entity: light.ceiling_light_white
+        entity: light.homeoffice_ceiling_light_white
         name: Farbtemperatur (K)
         state_content: color_temp_kelvin
         features_position: inline
@@ -82,7 +81,7 @@ card:
     square: false
     cards:
       - type: tile
-        entity: light.ceiling_light_ring
+        entity: light.homeoffice_ceiling_light_ring
         name: Ring
         features_position: inline
         features:
