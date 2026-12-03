@@ -45,14 +45,19 @@ const CSS = `
   ha-card { overflow: hidden; color: var(--primary-text-color); container-type: inline-size; }
   .row { display: flex; align-items: center; gap: 12px; padding: 14px 18px; }
   .top { border-bottom: 1px solid var(--divider-color); }
-  .title { flex: 1; font-size: 19px; font-weight: 500; }
-  .toggle { appearance: none; width: 46px; height: 27px; border: 0;
-    border-radius: 20px; background: var(--disabled-text-color); cursor: pointer;
-    position: relative; margin: 0; }
-  .toggle:checked { background: var(--primary-color); }
-  .toggle:before { content: ""; position: absolute; width: 21px; height: 21px;
-    top: 3px; left: 3px; border-radius: 50%; background: white; transition: left .15s; }
-  .toggle:checked:before { left: 22px; }
+  .title { flex: 1; min-width: 0; font-size: 19px; font-weight: 500; }
+  .power { display: flex; align-items: stretch; width: clamp(98px, 42%, 212px);
+    height: 36px; padding: 0; border: 0; border-radius: 12px; overflow: hidden;
+    background: var(--secondary-background-color); cursor: pointer; flex: none; }
+  .power[aria-pressed=true] { background: color-mix(in srgb,
+    var(--power-accent) 23%, var(--secondary-background-color)); }
+  .power-knob { display: grid; place-items: center; width: 50%; height: 100%;
+    background: var(--disabled-text-color); color: white; }
+  .power[aria-pressed=true] .power-knob { margin-left: auto;
+    background: var(--power-accent); }
+  .power-knob ha-icon { display: block; width: 24px; height: 24px;
+    --mdc-icon-size: 24px; }
+  .power:disabled { opacity: .5; cursor: default; }
   .expand { width: 100%; color: inherit; background: none; border: 0;
     text-align: left; cursor: pointer; font: inherit; }
   .expand:hover { background: var(--secondary-background-color); }
@@ -240,14 +245,24 @@ class AudioLightSyncCard extends HTMLElement {
     }
     const top = this._element("div", "row top");
     top.append(this._element("span", "title", this._config.title || t.title));
-    const toggle = this._element("input", "toggle");
-    toggle.type = "checkbox";
-    toggle.checked = this._hass.states[entities.enabled].state === "on";
-    toggle.setAttribute("aria-label", t.enabled);
-    toggle.addEventListener("change", () => this._call("switch", toggle.checked ? "turn_on" : "turn_off", {
+    const enabled = this._hass.states[entities.enabled];
+    const restHue = Number(this._hass.states[entities.rest_hue]?.state);
+    const hue = Number.isFinite(restHue) ? Math.max(0, Math.min(360, restHue)) : 240;
+    const power = this._element("button", "power");
+    power.type = "button";
+    power.style.setProperty("--power-accent", `hsl(${hue} 100% 50%)`);
+    power.setAttribute("aria-label", t.enabled);
+    power.setAttribute("aria-pressed", String(enabled.state === "on"));
+    power.disabled = enabled.state === "unavailable" || enabled.state === "unknown";
+    const knob = this._element("span", "power-knob");
+    const icon = this._element("ha-icon");
+    icon.setAttribute("icon", "mdi:power");
+    knob.append(icon);
+    power.append(knob);
+    power.addEventListener("click", () => this._call("switch", enabled.state === "on" ? "turn_off" : "turn_on", {
       entity_id: entities.enabled,
     }));
-    top.append(toggle);
+    top.append(power);
     card.append(top);
     const expand = this._element("button", "row expand", t.settings);
     expand.type = "button";

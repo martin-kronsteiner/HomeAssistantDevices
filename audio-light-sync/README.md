@@ -9,7 +9,7 @@ werden nicht übertragen; ein HA-Benutzer-Token wird am PC nicht benötigt.
 Der HomeOffice-Test mit dem Ring der Amaze-Fun-Deckenleuchte ist erfolgreich.
 Die manuell installierte HA-Version 0.1.2 einschließlich Logo,
 Übersetzungen und Musiksynchronisation wurde am 2. Dezember 2026 geprüft.
-Version 0.1.5 verbessert die integrierte Dashboard-Karte und wird über das
+Version 0.1.6 verbessert die integrierte Dashboard-Karte und wird über das
 separate Marketplace-Repository bereitgestellt.
 
 ## Bedienung
@@ -32,8 +32,9 @@ Ab HA-Integration 0.1.4 ist die Karte **Audio Light Sync** im Kartenkatalog
 verfügbar. Sie hat oben Ein/Aus, darunter eine aufklappbare Zeile
 **Einstellungen**. Ruhe- und Impulsfarben wählt man aus benannten Farbfeldern
 statt über Farbton-Gradwerte. Die Karte verwendet die HA-Oberflächensprache
-(Deutsch oder Englisch) und benötigt kein weiteres Kartenpaket. Version 0.1.5
-ergänzt einen visuellen Editor und passt Regler und Höhe an schmale Abschnitte an.
+(Deutsch oder Englisch) und benötigt kein weiteres Kartenpaket. Version 0.1.6
+zeigt den geteilten Musikschalter in der gewählten Ruhefarbe, passend zur
+Deckenleuchten-Karte. Der visuelle Editor bleibt erhalten.
 
 [Karte einrichten (Deutsch)](docs/dashboard-card.de.md) ·
 [Card setup (English)](docs/dashboard-card.en.md)
