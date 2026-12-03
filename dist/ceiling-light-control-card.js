@@ -35,6 +35,7 @@ const CSS = [
   ".power:disabled,.preset:disabled { opacity:.5; cursor:default; }",
   ".section { border-top:1px solid var(--divider-color); }",
   ".expand { display:flex; align-items:center; width:100%; padding:11px 8px; border:0; background:none; color:inherit; font:inherit; cursor:pointer; text-align:left; }",
+  ".expand[aria-expanded=true] { border-bottom:1px solid var(--divider-color); }",
   ".expand:hover { background:var(--secondary-background-color); }",
   ".expand ha-icon { margin-left:auto; width:20px; height:20px; }",
   ".detail { padding:4px 8px 14px; }",
@@ -131,6 +132,11 @@ class CeilingLightControlCard extends HTMLElement {
       + parseInt(high[1].slice(index, index + 2), 16) * ratio);
     return "#" + [1, 3, 5].map(index => channel(index).toString(16).padStart(2, "0")).join("");
   }
+  _displayKelvin(value) {
+    const kelvin = Number(value);
+    const preset = WHITE.find(([target]) => Math.abs(kelvin - target) <= 1.5);
+    return preset ? preset[0] : Math.round(kelvin);
+  }
   _switchColor(state, role) {
     if (role === "main")
       return "var(--state-switch-active-color,var(--amber-color,#ffbe00))";
@@ -165,10 +171,10 @@ class CeilingLightControlCard extends HTMLElement {
     row.append(badge, text, button);
     parent.append(row);
   }
-  _slider(parent, label, value, min, max, unit, cls, change) {
+  _slider(parent, label, value, min, max, unit, cls, change, displayValue = Math.round) {
     const wrap = this._el("div", "control");
     const head = this._el("div", "control-head");
-    const output = this._el("output", "", Math.round(value) + unit);
+    const output = this._el("output", "", displayValue(value) + unit);
     head.append(this._el("span", "", label), output);
     const input = this._el("input", cls);
     input.type = "range";
@@ -195,7 +201,7 @@ class CeilingLightControlCard extends HTMLElement {
     const max = state.attributes.max_color_temp_kelvin || 6500;
     this._slider(parent, t.temp, state.attributes.color_temp_kelvin || min,
       min, max, " K", "temp", value => this._call("light", "turn_on", entity,
-        { color_temp_kelvin: value }));
+        { color_temp_kelvin: value }), value => this._displayKelvin(value));
     this._brightness(parent, entity, state, t);
     const presets = this._el("div", "presets white-presets");
     for (const [kelvin, color] of WHITE) {
@@ -237,7 +243,7 @@ class CeilingLightControlCard extends HTMLElement {
     this._switch(section, entity, white ? t.white : t.ring,
       white ? "mdi:ceiling-light" : "mdi:circle-outline", "light", key, t,
       state => white && state.attributes.color_temp_kelvin ?
-        Math.round(state.attributes.color_temp_kelvin) + " K" : state.attributes.brightness ?
+        this._displayKelvin(state.attributes.color_temp_kelvin) + " K" : state.attributes.brightness ?
           Math.round(state.attributes.brightness * 100 / 255) + " %" : null);
     const expand = this._el("button", "expand", t.settings);
     expand.type = "button";
