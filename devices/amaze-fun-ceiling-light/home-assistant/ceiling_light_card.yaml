@@ -11,36 +11,22 @@ cards:
       - type: toggle
   - type: grid
     title: Weiß
-    columns: 2
+    columns: 1
     square: false
     cards:
       - type: tile
         entity: light.ceiling_light_white
-        name: Weiß
+        name: Farbtemperatur (K)
+        state_content: color_temp_kelvin
         features_position: inline
         features:
           - type: toggle
-      - type: tile
-        entity: light.ceiling_light_white
-        name: Helligkeit
-        hide_state: true
-        features:
           - type: light-brightness
-      - type: tile
-        entity: light.ceiling_light_white
-        name: Farbtemperatur (K)
-        state_content: color_temp_kelvin
-        features:
           - type: light-color-temp
-      - type: tile
-        entity: light.ceiling_light_white
-        name: Favoriten
-        hide_state: true
-        features:
           - type: light-color-favorites
   - type: grid
     title: Ring
-    columns: 2
+    columns: 1
     square: false
     cards:
       - type: tile
@@ -49,22 +35,7 @@ cards:
         features_position: inline
         features:
           - type: toggle
-      - type: tile
-        entity: light.ceiling_light_ring
-        name: Helligkeit
-        hide_state: true
-        features:
           - type: light-brightness
-      - type: tile
-        entity: light.ceiling_light_ring
-        name: Ringfarbe
-        hide_state: true
-        features:
           - type: light-color
             controls: hue
-      - type: tile
-        entity: light.ceiling_light_ring
-        name: Favoriten
-        hide_state: true
-        features:
           - type: light-color-favorites

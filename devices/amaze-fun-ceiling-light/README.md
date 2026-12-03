@@ -57,7 +57,10 @@ Unter **Dashboard bearbeiten → Karte hinzufügen → Manuell** den Inhalt von
 Vor dem Speichern alle drei Beispiel-IDs durch die tatsächlichen
 HA-Entitäts-IDs ersetzen. Die Karte enthält den gemeinsamen Hauptschalter,
 Schalter und Helligkeit für beide Teillichter, Farbtemperatur für das weiße
-Licht sowie Farbauswahl für den Ring. Die Farbtemperatur wird über das
+Licht sowie Farbauswahl für den Ring. **Weiß und Ring werden jeweils nur
+einmal als Entität gewählt:** Jede Bereichskachel enthält vier Funktionen.
+Der Hauptschalter ist eine dritte, eigene Entität. Die Darstellung ist damit
+kompakter als vier getrennte Kacheln pro Bereich. Die Farbtemperatur wird über das
 HA-Attribut `color_temp_kelvin` als Zahl unter der Bezeichnung
 **Farbtemperatur (K)** angezeigt. Das SI-Einheitenzeichen ist `K` ohne
 Gradzeichen.
