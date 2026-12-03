@@ -1,23 +1,66 @@
-# Amaze Fun ceiling light
+# Amaze Fun Ceiling Light mit Farbring
 
-This directory is for everything specific to the Amaze Fun ceiling light: Tuya Local device mapping, Home Assistant dashboard, automations, and device notes. General audio analysis and its Home Assistant interface belong in [audio-light-sync](../../audio-light-sync/).
+Diese Leuchte wird durch [Tuya Local](https://github.com/make-all/tuya-local)
+als zwei unabhängige Licht-Entitäten eingebunden: weißes Hauptlicht und
+farbiger Ring. Das hier veröffentlichte [Geräteprofil](tuya-local/amaze_fun_ceiling_light.yaml)
+ordnet die Tuya-Datenpunkte zu. Die [Dashboard-Karte](home-assistant/ceiling_light_card.yaml)
+steuert beide Entitäten mit Home-Assistant-Bordmitteln; `card-mod` ist dafür
+nicht erforderlich. Das Profil wurde mit einem Gerät mit der Produkt-ID
+`ol4me2arva8zpjuc` und Tuya Local 2026.11.2 verwendet. Andere
+Firmware- und Produktvarianten sind noch nicht geprüft.
 
-## Known local setup
+## Tuya Local und Geräteprofil installieren
 
-- Home Assistant exposes the main light as `light.homeoffice_ceiling_light_white` and the ring as `light.homeoffice_ceiling_light_ring`.
-- The ring reacts to local color commands in the light's Colour mode. Smart Life's Music mode can retain control and prevent the local color command from taking effect.
-- A local prototype changes the entire ring between a dim blue resting state and a bright red pulse. The pulse is deliberately binary because intermediate brightness changes were hard to notice.
-- The Tuya Local device definition contains product and datapoint mapping. The working local installation and its credentials are not represented by this directory yet.
+1. [Tuya Local](https://github.com/make-all/tuya-local) im Home-Assistant-
+   Marketplace installieren. Wenn die Integration bereits läuft, diesen
+   Schritt überspringen.
+2. Die Datei [`amaze_fun_ceiling_light.yaml`](tuya-local/amaze_fun_ceiling_light.yaml)
+   in Home Assistant unter
+   `/config/custom_components/tuya_local/devices/amaze_fun_ceiling_light.yaml`
+   ablegen. Ein eventuell vorhandenes gleichnamiges Profil vorher vergleichen
+   und sichern. **Nur diese YAML-Datei** kopieren, keine Geräte-Diagnose oder
+   Konfiguration mit lokalen Schlüsseln.
+3. Home Assistant neu starten. Unter **Einstellungen → Geräte & Dienste →
+   Tuya Local → Gerät hinzufügen** die Leuchte einrichten. Tuya Local fragt
+   dabei nach den zum eigenen Gerät gehörenden Verbindungsdaten; diese gehören
+   ausschließlich in die private HA-Konfiguration. Im zweiten Schritt das
+   Geräteprofil **Ceiling light with RGB ring** auswählen, falls es nicht
+   automatisch erkannt wird. Eine bereits eingerichtete Leuchte nicht ein
+   zweites Mal hinzufügen.
+4. Prüfen, ob in HA zwei `light.*`-Entitäten vorhanden sind: **White** schaltet
+   das Hauptlicht, **Ring** steuert den Farbring. Bei unserem Gerät waren es
+   `light.homeoffice_ceiling_light_white` und
+   `light.homeoffice_ceiling_light_ring`; die Namen können anders lauten.
 
-## Import policy
+Tuya Local bezieht Geräteprofile aus seinem eigenen `devices`-Verzeichnis.
+Dieses Sammel-Repository lässt sich daher **nicht** als zusätzlicher
+Tuya-Local-Gerätekatalog im Marketplace installieren. Nach einem Update von
+Tuya Local prüfen, ob die manuell kopierte Datei noch vorhanden ist; falls
+nötig erneut kopieren. Für eine dauerhafte Aufnahme gehört das Profil als
+[Beitrag zu Tuya Local](https://github.com/make-all/tuya-local#contributing)
+in dessen Geräteverzeichnis. Dort wird nur das Geräteprofil benötigt, nicht
+unsere Dashboard-Karte. Das Projekt verlangt für neue Geräte auch die lokalen
+DP-Daten zur Prüfung; Diagnoseexporte vorher um Schlüssel, Geräte-ID und
+Netzwerkdaten bereinigen.
 
-Before adding a device definition or dashboard export, remove local keys, passwords, network identifiers, personal identifiers, and site-specific entity IDs where practical. Place portable examples here and document any substitutions needed for another Home Assistant installation.
+## Dashboard-Karte hinzufügen
 
-## Current local Home Assistant templates
+Unter **Dashboard bearbeiten → Karte hinzufügen → Manuell** den Inhalt von
+[`ceiling_light_card.yaml`](home-assistant/ceiling_light_card.yaml) einfügen.
+Vor dem Speichern beide Beispiel-IDs durch die tatsächlichen HA-Entitäts-IDs
+ersetzen. Die Karte enthält Schalter, Helligkeit und Farbtemperatur für das
+Hauptlicht sowie Schalter, Helligkeit und Farbauswahl für den Ring.
+Farb-Favoriten werden in Home Assistant im Detaildialog des jeweiligen Lichts
+eingestellt. Die Karte benötigt keine weitere Erweiterung.
 
-- [Helper package](home-assistant/homeoffice_ring_pulse_helpers.yaml): eight input numbers for the bass thresholds and two ring states, plus a script that sets the observed reference values once.
-- [Settings card](home-assistant/homeoffice_ring_pulse_card.yaml): the matching entities card shown in the local dashboard.
+Der Ring nimmt lokale Farbbefehle im **Colour-Modus** an. Im Musikmodus der
+Smart-Life-App kann die Leuchte ihre Farbe selbst vorgeben; für lokale
+Ringsteuerung diesen Modus vorher verlassen. Die optionale
+[Audio-Light-Sync-Integration](../../audio-light-sync/) nutzt die Ring-Entität
+und wird separat installiert.
 
-These are a snapshot of the current HomeOffice setup, with fixed entity IDs and a manual package/card installation path. The default-setting script overwrites the eight helper values when run. They are not yet a distributable integration. The future integration should create and manage its own controls without requiring users to copy these files.
-
-The Tuya Local device mapping has not been imported or independently verified in this repository.
+Die älteren Dateien
+[`homeoffice_ring_pulse_helpers.yaml`](home-assistant/homeoffice_ring_pulse_helpers.yaml)
+und [`homeoffice_ring_pulse_card.yaml`](home-assistant/homeoffice_ring_pulse_card.yaml)
+sind ein standortgebundener Prototyp der Audio-Steuerung. Für die Installation
+dieser Leuchte und der neuen Karte werden sie nicht benötigt.

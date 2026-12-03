@@ -1,0 +1,63 @@
+# Dashboard card for the two Tuya Local light entities.
+# Replace both example entity IDs with the IDs shown in your HA installation.
+type: vertical-stack
+cards:
+  - type: grid
+    title: Weiß
+    columns: 2
+    square: false
+    cards:
+      - type: tile
+        entity: light.ceiling_light_white
+        name: Weiß
+        features_position: inline
+        features:
+          - type: toggle
+      - type: tile
+        entity: light.ceiling_light_white
+        name: Helligkeit
+        hide_state: true
+        features:
+          - type: light-brightness
+      - type: tile
+        entity: light.ceiling_light_white
+        name: Farbtemperatur
+        hide_state: true
+        features:
+          - type: light-color-temp
+      - type: tile
+        entity: light.ceiling_light_white
+        name: Favoriten
+        hide_state: true
+        features:
+          - type: light-color-favorites
+  - type: grid
+    title: Ring
+    columns: 2
+    square: false
+    cards:
+      - type: tile
+        entity: light.ceiling_light_ring
+        name: Ring
+        features_position: inline
+        features:
+          - type: toggle
+      - type: tile
+        entity: light.ceiling_light_ring
+        name: Helligkeit
+        hide_state: true
+        features:
+          - type: light-brightness
+      - type: tile
+        entity: light.ceiling_light_ring
+        name: Ringfarbe
+        hide_state: true
+        features:
+          - type: light-color
+            controls: hue
+      - type: tile
+        entity: light.ceiling_light_ring
+        name: Favoriten
+        hide_state: true
+        features:
+          - type: light-color-favorites
