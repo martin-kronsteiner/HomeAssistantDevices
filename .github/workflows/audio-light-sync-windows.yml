@@ -68,5 +68,6 @@ jobs:
           $tag = "audio-light-sync-windows-v$version"
           if ($env:GITHUB_REF_NAME -cne $tag) { throw "Tag does not match Windows app version: $tag" }
           $setup = (Resolve-Path "./audio-light-sync/dist/windows/AudioLightSync-Setup-$version.exe").Path
-          gh release create $tag $setup --verify-tag --title "Audio Light Sync Windows $version" --notes "Windows installer with device-independent playback-level normalization for bass detection. The installer is not digitally signed."
+          $card = (Resolve-Path './dist/ceiling-light-control-card.js').Path
+          gh release create $tag $setup $card --verify-tag --title "Audio Light Sync Windows $version" --notes "Windows installer with device-independent playback-level normalization for bass detection. The installer is not digitally signed. Includes the standalone ceiling light dashboard card."
           if ($LASTEXITCODE -ne 0) { throw 'Windows release publication failed.' }

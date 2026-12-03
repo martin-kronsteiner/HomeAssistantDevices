@@ -1,4 +1,5 @@
 {
   "name": "Ceiling Light Control Card",
-  "filename": "ceiling-light-control-card.js"
+  "filename": "ceiling-light-control-card.js",
+  "render_readme": true
 }

@@ -16,14 +16,21 @@ Firmware- und Produktvarianten sind noch nicht geprüft.
 
 ## Tuya Local und Geräteprofil installieren
 
+Das Profil ist im [Beitragszweig für Tuya Local](https://github.com/martin-kronsteiner/tuya-local/tree/add-amaze-fun-ceiling-light/custom_components/tuya_local/devices)
+vorbereitet. Erst **nach Aufnahme durch Tuya Local und einem entsprechenden
+Update** entfällt das manuelle Einspielen des Profils. Bis dahin gilt Schritt 2
+als Übergang für diese Produkt-ID.
+
 1. [Tuya Local](https://github.com/make-all/tuya-local) im Home-Assistant-
    Marketplace installieren. Wenn die Integration bereits läuft, diesen
    Schritt überspringen.
-2. Die Datei [`amaze_fun_ceiling_light.yaml`](tuya-local/amaze_fun_ceiling_light.yaml)
+2. Bis zur Aufnahme in ein Tuya-Local-Update: Die Datei
+   [`amaze_fun_ceiling_light.yaml`](tuya-local/amaze_fun_ceiling_light.yaml)
    in Home Assistant unter
    `/config/custom_components/tuya_local/devices/amaze_fun_ceiling_light.yaml`
-   ablegen. Ein eventuell vorhandenes gleichnamiges Profil vorher vergleichen
-   und sichern. **Nur diese YAML-Datei** kopieren, keine Geräte-Diagnose oder
+   ablegen. Nach einem Tuya-Local-Update mit dem Profil diesen Schritt
+   überspringen. Ein eventuell vorhandenes gleichnamiges Profil vorher
+   vergleichen und sichern. **Nur diese YAML-Datei** kopieren, keine Geräte-Diagnose oder
    Konfiguration mit lokalen Schlüsseln.
 3. Home Assistant neu starten. Unter **Einstellungen → Geräte & Dienste →
    Tuya Local → Gerät hinzufügen** die Leuchte einrichten. Tuya Local fragt
@@ -61,10 +68,16 @@ Die [eigenständige Karte](../../dist/ceiling-light-control-card.js) liegt im
 Repository-Stamm macht es als Dashboard-Plugin installierbar. In Home
 Assistant unter **Einstellungen → Marketplace → Aus Link hinzufügen**
 `https://github.com/martin-kronsteiner/HomeAssistantDevices` eingeben,
-bei Bedarf als Typ **Dashboard** wählen, das Repository hinzufügen und
-installieren. Danach den Browser neu laden. Der Marketplace registriert die
-JavaScript-Ressource selbst. Diese Anleitung gilt, sobald die Änderungen
-auf dem öffentlichen Hauptzweig verfügbar sind.
+bei Bedarf als Typ **Dashboard** wählen und das Repository hinzufügen.
+Bei der Installation als Version ausdrücklich **`main`** wählen: Die derzeit
+neueste GitHub-Release dieses Sammel-Repositorys ist ein älterer Windows-
+Installer und enthält die Karte noch nicht. Danach den Browser neu laden.
+Der Marketplace registriert die JavaScript-Ressource selbst; keine JS-Datei
+nach `/config/www` kopieren und keine Ressource von Hand anlegen. Bei einer
+vorhandenen Testinstallation die selbst angelegte Ressource
+`/local/ceiling-light-control-card.js` entfernen, bevor beide Varianten
+parallel geladen werden. Die Auswahl `main` ist eine Übergangslösung, solange
+die Windows-Releases die Karte nicht als Asset mit ausliefern.
 
 Unter **Dashboard bearbeiten → Karte hinzufügen → Manuell** den Inhalt von
 [`ceiling_light_card.yaml`](home-assistant/ceiling_light_card.yaml) einfügen.
