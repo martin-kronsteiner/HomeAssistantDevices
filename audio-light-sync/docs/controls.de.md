@@ -17,16 +17,20 @@ stellt die Farben und Helligkeiten des gewählten Lichts ein.
 
 | Einstellung | Wirkung |
 | --- | --- |
-| Rauschgrenze | Pegel darunter wird als Stille behandelt. Höher einstellen, wenn der Ring ohne Musik reagiert. |
-| Bass-Mindestpegel | Absoluter Mindestpegel für einen Impuls. Höher einstellen, wenn Nebengeräusche Pulse auslösen. |
+| Rauschgrenze | Bassaktivität darunter wird als Stille behandelt. Höher einstellen, wenn der Ring ohne Musik reagiert. |
+| Bass-Mindestpegel | Mindestaktivität über dem laufenden Bass-Grundpegel. Höher einstellen, wenn Nebengeräusche Pulse auslösen. |
 | Impuls ab AGC | Basspegel relativ zum laufenden Referenzpegel, ab dem ein Impuls beginnt. Höher bedeutet weniger Impulse. |
 | Ruhe unter AGC | Relativer Pegel, unter dem der Impuls endet. Muss kleiner sein als „Impuls ab AGC“. |
 | AGC-Abklingzeit | Wie langsam sich der Referenzpegel nach einem lauten Bass verringert. |
 | Impuls-Mindestdauer | Wie lange ein Impuls mindestens gehalten wird. |
 
-Rauschgrenze und Bass-Mindestpegel werden in Promille des digitalen
-Audiopegels angegeben. Die beiden AGC-Schwellen sind Prozentwerte des
-gleitenden Referenzpegels. Ungültige Kombinationen werden abgewiesen.
+Der PC gleicht unterschiedliche Wiedergabepegel anhand des aufgenommenen
+Signals aus und zieht den laufenden Bass-Grundpegel ab. Das funktioniert ohne
+Geräteprofil; die Windows-Lautstärke muss nicht auf einen festen Wert gestellt
+werden. Rauschgrenze und Bass-Mindestpegel beziehen sich in Promille auf das
+so normierte Signal. Die beiden AGC-Schwellen sind Prozentwerte des gleitenden
+Referenzpegels. Bei Stummschaltung oder wenn die Quelle im Rauschen untergeht,
+lassen sich keine Impulse erkennen. Ungültige Kombinationen werden abgewiesen.
 
 ## Licht
 

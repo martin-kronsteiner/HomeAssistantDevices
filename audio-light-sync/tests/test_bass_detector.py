@@ -61,6 +61,56 @@ class BassDetectorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             detector.process(self.silence, self.rate, 0.9)
 
+    def test_pulses_do_not_depend_on_playback_gain_or_output_name(self):
+        # A continuous bass line with stronger beats is the case in which
+        # the previous absolute gate lost quiet beats and held loud ones.
+        def events(gain):
+            detector = BassPulseDetector()
+            transitions = []
+            for frame in range(120):
+                beat = frame % 12 < 4
+                audio = gain * (
+                    0.045 * np.sin(2 * np.pi * 90 * self.time)
+                    + (0.10 if beat else 0) * np.sin(2 * np.pi * 78 * self.time)
+                    + 0.06 * np.sin(2 * np.pi * 1000 * self.time))
+                state = detector.process(audio, self.rate, frame * 0.05)
+                if state is not None:
+                    transitions.append((frame, state))
+            return transitions
+
+        reference = events(0.4)
+        self.assertEqual(len([s for _, s in reference if s == "pulse"]), 10)
+        self.assertEqual(len([s for _, s in reference if s == "rest"]), 10)
+        for gain in (0.03, 0.1, 1.0):
+            self.assertEqual(events(gain), reference)
+
+    def test_silence_releases_even_after_loud_music(self):
+        detector = BassPulseDetector()
+        self.assertEqual(detector.process(self.bass, self.rate, 0), "pulse")
+        for frame in range(1, 20):
+            event = detector.process(self.silence, self.rate, frame * 0.05)
+        self.assertEqual(detector.state, "rest")
+        self.assertIsNone(event)
+        self.assertEqual(detector.process(self.treble, self.rate, 1.05), None)
+
+    def test_recovers_after_keyboard_volume_changes(self):
+        detector = BassPulseDetector()
+        events = []
+        for frame in range(160):
+            gain = 0.1 if frame < 50 else (1.0 if frame < 100 else 0.03)
+            beat = frame % 12 < 4
+            audio = gain * (
+                0.045 * np.sin(2 * np.pi * 90 * self.time)
+                + (0.10 if beat else 0) * np.sin(2 * np.pi * 78 * self.time)
+                + 0.06 * np.sin(2 * np.pi * 1000 * self.time))
+            state = detector.process(audio, self.rate, frame * 0.05)
+            if state is not None:
+                events.append((frame, state))
+        for start, end in ((0, 50), (50, 100), (130, 160)):
+            states = [state for frame, state in events if start <= frame < end]
+            self.assertIn("pulse", states)
+            self.assertIn("rest", states)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,7 @@
 """Local bass detector. It has no Home Assistant or network dependency."""
 
 from dataclasses import dataclass
+from collections import deque
 import math
 from typing import Mapping
 
@@ -41,8 +42,8 @@ class PulseSettings:
         )
 
 
-def bass_rms(samples, sample_rate: int) -> float | None:
-    """Return 45–180 Hz bass level from one mono or multichannel window.
+def _audio_levels(samples, sample_rate: int) -> tuple[float, float] | None:
+    """Return bass and broadband RMS from one mono or multichannel window.
 
     Invalid, empty, or clipped input yields None and must not affect state.
     """
@@ -58,18 +59,36 @@ def bass_rms(samples, sample_rate: int) -> float | None:
     if not mono.size or not np.isfinite(mono).all() or np.max(np.abs(mono)) > 1:
         return None
     mono -= mono.mean()
+    broadband = float(np.sqrt(np.mean(mono ** 2)))
     spectrum = np.fft.rfft(mono * np.hanning(len(mono)))
     frequencies = np.fft.rfftfreq(len(mono), 1 / sample_rate)
     band = (frequencies >= 45) & (frequencies <= 180)
-    return float(2 * np.sqrt(2 * np.sum(np.abs(spectrum[band]) ** 2)) / len(mono))
+    bass = float(2 * np.sqrt(2 * np.sum(np.abs(spectrum[band]) ** 2)) / len(mono))
+    return bass, broadband
+
+
+def bass_rms(samples, sample_rate: int) -> float | None:
+    """Return the unnormalized 45–180 Hz bass level for diagnostics."""
+    levels = _audio_levels(samples, sample_rate)
+    return levels[0] if levels is not None else None
 
 
 class BassPulseDetector:
-    """AGC with a noise gate and hysteresis; report only state transitions."""
+    """Normalize playback gain, then detect bass above its recent background."""
+
+    # Normalize to the same broadband level whether loopback is captured before
+    # or after the Windows endpoint volume control. No endpoint API or device
+    # name is involved. The gain limit avoids amplifying nearly silent input.
+    _TARGET_RMS = 0.06
+    _MAX_GAIN = 32.0
+    _VOLUME_WINDOW_SECONDS = 1.0
+    _BACKGROUND_SECONDS = 1.0
 
     def __init__(self, settings: PulseSettings | None = None):
         self.settings = settings or PulseSettings()
         self.reference = 0.0
+        self._volume_history = deque()
+        self._background = deque()
         self.state = "rest"
         self._announced = False
         self._last_frame_at = None
@@ -86,19 +105,37 @@ class BassPulseDetector:
             raise ValueError("now must be finite")
         if self._last_frame_at is not None and now < self._last_frame_at:
             raise ValueError("now must be monotonic")
-        level = bass_rms(samples, sample_rate)
-        if level is None:
+        levels = _audio_levels(samples, sample_rate)
+        if levels is None:
             return None
 
         dt = 0.0 if self._last_frame_at is None else now - self._last_frame_at
         self._last_frame_at = now
         config = self.settings
-        self.reference = max(level,
+        bass, broadband = levels
+        self._volume_history.append((now, broadband))
+        while self._volume_history[0][0] < now - self._VOLUME_WINDOW_SECONDS:
+            self._volume_history.popleft()
+        volume_reference = max(value for _, value in self._volume_history)
+        gain = min(self._MAX_GAIN,
+                   self._TARGET_RMS / max(volume_reference, 1e-12))
+        level = bass * gain
+
+        self._background.append((now, level))
+        while self._background[0][0] < now - self._BACKGROUND_SECONDS:
+            self._background.popleft()
+        # A low percentile tracks the continuous bass under discrete beats.
+        # Subtracting it also lets the release threshold work with bass-heavy
+        # music, where the resting level is above 25% of the loudest beat.
+        background = float(np.percentile(
+            [value for _, value in self._background], 35)) if len(self._background) >= 5 else 0.0
+        activity = max(0.0, level - background)
+        self.reference = max(activity,
                              self.reference * math.exp(-dt / config.agc_seconds))
-        trigger = (level > config.noise_floor and level >= config.min_peak
-                   and level >= config.on_ratio * self.reference)
-        release = (level <= config.noise_floor
-                   or level <= config.off_ratio * self.reference)
+        trigger = (activity > config.noise_floor and activity >= config.min_peak
+                   and activity >= config.on_ratio * self.reference)
+        release = (activity <= config.noise_floor
+                   or activity <= config.off_ratio * self.reference)
 
         if self.state == "rest" and trigger:
             self.state = "pulse"
