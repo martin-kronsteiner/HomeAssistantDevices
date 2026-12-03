@@ -7,7 +7,8 @@ sind getrennt abgelegt.
 ## Projekte
 
 - [Amaze-Fun-Deckenleuchte](devices/amaze-fun-ceiling-light/): Zuordnung,
-  Ringsteuerung und Home-Assistant-Beispiele.
+  Ringsteuerung und eine eigenständige Dashboard-Karte für Hauptschalter,
+  Weiß und Farbring.
 - [Audio Light Sync](audio-light-sync/): Windows-Audioanalyse und Integration
   für farbfähige Leuchten. Ein/Aus, Schwellen, Farben und Helligkeiten sind
   in Home Assistant einstellbar. Der PC sendet keine Audiodaten und braucht
@@ -23,8 +24,12 @@ die Entwicklungsquellen liegen unter [audio-light-sync/](audio-light-sync/).
 Die [Anleitung](audio-light-sync/README.md) beschreibt Einrichtung, Kopplung,
 Bedienung und bekannte Grenzen.
 
-Das Sammel-Repository selbst hat mehrere Projekte und ist daher keine
-installierbare Marketplace-Integration. Die Einzelintegration entsteht aus
+Dieses Sammel-Repository ist als Dashboard-Plugin für die
+[Deckenleuchten-Karte](dist/ceiling-light-control-card.js) eingerichtet:
+**Marketplace → Aus Link hinzufügen** und dieses öffentliche Repository
+als Dashboard hinzufügen. Die Karte braucht weder `card-mod` noch
+`expander-card`. Für Audio Light Sync gibt es weiterhin das separate
+Installations-Repository; dessen Integration entsteht aus
 `audio-light-sync/tools/build_marketplace_repository.py`.
 
 ## Mitwirken
