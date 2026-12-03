@@ -1,0 +1,31 @@
+name: Ceiling light dashboard card release
+
+on:
+  push:
+    tags:
+      - 'ceiling-light-control-card-v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate dashboard package
+        run: |
+          node --check dist/ceiling-light-control-card.js
+          python3 -m json.tool hacs.json >/dev/null
+          test -s dist/ceiling-light-control-card.js
+      - name: Publish dashboard release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/ceiling-light-control-card.js \
+            --verify-tag \
+            --title "Ceiling Light Control Card ${GITHUB_REF_NAME#ceiling-light-control-card-v}" \
+            --notes "Standalone dashboard card for a shared main switch, white light, and RGB ring."
