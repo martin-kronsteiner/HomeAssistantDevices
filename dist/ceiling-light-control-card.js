@@ -1,10 +1,10 @@
 /* One self-contained Home Assistant dashboard card. No frontend packages. */
 const WORDS = {
-  de: { main: "Hauptschalter", white: "Weiß Schalter", ring: "Ring Schalter",
+  de: { main: "Hauptschalter", white: "Weiß", ring: "Ring",
     settings: "Einstellungen", temp: "Farbtemperatur", hue: "Farbe",
     sat: "Sättigung", brightness: "Helligkeit", on: "Ein", off: "Aus",
     missing: "Entität nicht gefunden", title: "Deckenleuchte" },
-  en: { main: "Main power", white: "White switch", ring: "Ring switch",
+  en: { main: "Main power", white: "White", ring: "Ring",
     settings: "Settings", temp: "Color temperature", hue: "Color",
     sat: "Saturation", brightness: "Brightness", on: "On", off: "Off",
     missing: "Entity not found", title: "Ceiling light" },
@@ -18,13 +18,20 @@ const COLORS = [[0, "#ff0000", "Rot", "Red"], [30, "#ff8000", "Orange", "Orange"
 const CSS = [
   ":host { display:block; min-width:0; }",
   "ha-card { padding:12px; box-sizing:border-box; overflow:hidden; color:var(--primary-text-color); }",
+  ".heading { margin:4px 8px 18px; font-size:24px; line-height:32px; font-weight:400; }",
   ".row { display:flex; align-items:center; gap:12px; min-height:46px; padding:8px; }",
   ".icon { display:grid; place-items:center; width:36px; height:36px; flex:none; border-radius:50%; background:var(--secondary-background-color); }",
-  ".icon ha-icon { width:21px; height:21px; }",
+  ".row.is-on .icon { background:color-mix(in srgb,var(--power-accent) 22%,var(--secondary-background-color)); }",
+  ".icon ha-icon { display:block; width:24px; height:24px; --mdc-icon-size:24px; }",
+  ".row.is-on .icon ha-icon { color:var(--power-accent); }",
   ".label { flex:1; min-width:0; font-weight:500; }",
   ".state { display:block; font-size:12px; font-weight:400; color:var(--secondary-text-color); }",
-  ".power { border:0; border-radius:12px; min-width:98px; height:36px; background:var(--secondary-background-color); color:var(--primary-text-color); cursor:pointer; }",
-  ".power[aria-pressed=true] { background:var(--primary-color); color:var(--text-primary-color,white); }",
+  ".power { display:flex; align-items:stretch; width:clamp(98px,42%,212px); height:36px; padding:0; border:0; border-radius:12px; overflow:hidden; background:var(--secondary-background-color); cursor:pointer; flex:none; }",
+  ".power[aria-pressed=true] { background:color-mix(in srgb,var(--power-accent) 23%,var(--secondary-background-color)); }",
+  ".power-knob { display:grid; place-items:center; width:50%; height:100%; background:var(--disabled-text-color); color:white; }",
+  ".power[aria-pressed=true] .power-knob { margin-left:auto; background:var(--power-accent); }",
+  ".power-knob ha-icon { display:block; width:24px; height:24px; --mdc-icon-size:24px; }",
+  ".role-main .power[aria-pressed=true] .power-knob ha-icon,.role-white .power[aria-pressed=true] .power-knob ha-icon { color:#242424; }",
   ".power:disabled,.preset:disabled { opacity:.5; cursor:default; }",
   ".section { border-top:1px solid var(--divider-color); }",
   ".expand { display:flex; align-items:center; width:100%; padding:11px 8px; border:0; background:none; color:inherit; font:inherit; cursor:pointer; text-align:left; }",
@@ -112,9 +119,30 @@ class CeilingLightControlCard extends HTMLElement {
       this._render();
     });
   }
-  _switch(parent, entity, label, icon, domain, t, detail) {
+  _temperatureColor(kelvin) {
+    const value = Number(kelvin) || WHITE[0][0];
+    const upper = WHITE.findIndex(([limit]) => value <= limit);
+    if (upper === -1) return WHITE[WHITE.length - 1][1];
+    if (upper <= 0) return WHITE[0][1];
+    const lower = WHITE[upper - 1];
+    const high = WHITE[upper];
+    const ratio = (value - lower[0]) / (high[0] - lower[0]);
+    const channel = index => Math.round(parseInt(lower[1].slice(index, index + 2), 16) * (1 - ratio)
+      + parseInt(high[1].slice(index, index + 2), 16) * ratio);
+    return "#" + [1, 3, 5].map(index => channel(index).toString(16).padStart(2, "0")).join("");
+  }
+  _switchColor(state, role) {
+    if (role === "main")
+      return "var(--state-switch-active-color,var(--amber-color,#ffbe00))";
+    if (role === "white")
+      return this._temperatureColor(state?.attributes.color_temp_kelvin);
+    const [hue, saturation] = state?.attributes.hs_color || [0, 100];
+    return "hsl(" + hue + " " + saturation + "% 50%)";
+  }
+  _switch(parent, entity, label, icon, domain, role, t, detail) {
     const state = this._state(entity);
-    const row = this._el("div", "row");
+    const row = this._el("div", "row role-" + role + (state?.state === "on" ? " is-on" : ""));
+    row.style.setProperty("--power-accent", this._switchColor(state, role));
     const badge = this._el("span", "icon");
     const glyph = this._el("ha-icon");
     glyph.setAttribute("icon", icon);
@@ -122,11 +150,16 @@ class CeilingLightControlCard extends HTMLElement {
     const text = this._el("span", "label", label);
     const status = !this._available(state) ? t.missing : state.state === "on" ? t.on : t.off;
     text.append(this._el("span", "state", state?.state === "on" && detail ? detail(state) || status : status));
-    const button = this._el("button", "power", "⏻");
+    const button = this._el("button", "power");
     button.type = "button";
     button.setAttribute("aria-label", label);
     button.setAttribute("aria-pressed", String(state?.state === "on"));
     button.disabled = !this._available(state);
+    const knob = this._el("span", "power-knob");
+    const powerIcon = this._el("ha-icon");
+    powerIcon.setAttribute("icon", "mdi:power");
+    knob.append(powerIcon);
+    button.append(knob);
     button.addEventListener("click", () => this._call(domain,
       state.state === "on" ? "turn_off" : "turn_on", entity));
     row.append(badge, text, button);
@@ -157,7 +190,7 @@ class CeilingLightControlCard extends HTMLElement {
       pct => this._call("light", "turn_on", entity, { brightness_pct: pct }));
   }
   _white(parent, entity, state, t) {
-    this._color = "#ededed";
+    this._color = this._temperatureColor(state.attributes.color_temp_kelvin);
     const min = state.attributes.min_color_temp_kelvin || 2700;
     const max = state.attributes.max_color_temp_kelvin || 6500;
     this._slider(parent, t.temp, state.attributes.color_temp_kelvin || min,
@@ -202,7 +235,7 @@ class CeilingLightControlCard extends HTMLElement {
     const section = this._el("div", "section");
     const white = key === "white";
     this._switch(section, entity, white ? t.white : t.ring,
-      white ? "mdi:ceiling-light" : "mdi:circle-outline", "light", t,
+      white ? "mdi:ceiling-light" : "mdi:circle-outline", "light", key, t,
       state => white && state.attributes.color_temp_kelvin ?
         Math.round(state.attributes.color_temp_kelvin) + " K" : state.attributes.brightness ?
           Math.round(state.attributes.brightness * 100 / 255) + " %" : null);
@@ -232,8 +265,8 @@ class CeilingLightControlCard extends HTMLElement {
     this.shadowRoot.replaceChildren(this._el("style", "", CSS));
     const card = this._el("ha-card");
     this.shadowRoot.append(card);
-    if (this._config.title) card.append(this._el("div", "row", this._config.title));
-    this._switch(card, this._config.main_entity, t.main, "mdi:ceiling-light", "switch", t);
+    if (this._config.title) card.append(this._el("div", "heading", this._config.title));
+    this._switch(card, this._config.main_entity, t.main, "mdi:ceiling-light", "switch", "main", t);
     this._section(card, "white", this._config.white_entity, t, lang);
     this._section(card, "ring", this._config.ring_entity, t, lang);
     if (this._error) card.append(this._el("div", "message", this._error));

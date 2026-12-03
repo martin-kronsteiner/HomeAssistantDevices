@@ -70,9 +70,12 @@ Unter **Dashboard bearbeiten → Karte hinzufügen → Manuell** den Inhalt von
 [`ceiling_light_card.yaml`](home-assistant/ceiling_light_card.yaml) einfügen.
 Im visuellen Editor können der DP20-Hauptschalter und die beiden Licht-Entitäten
 danach separat ausgewählt werden. Die Vorlage enthält die bestätigten
-HomeOffice-IDs. Andere Installationen verwenden ihre eigenen Entitäts-IDs.
-Geschlossen zeigt die Karte fünf Zeilen: **Hauptschalter**, **Weiß Schalter**,
-**Einstellungen**, **Ring Schalter**, **Einstellungen**. Der Hauptschalter
+HomeOffice-IDs. Die Karten-Komponente ist nicht an Tuya Local gebunden: Sie
+kann für jede Leuchte mit einem gemeinsamen `switch` sowie einem Weiß- und
+einem RGB-`light` durch Auswahl der drei Entitäten erneut verwendet werden.
+Andere Installationen verwenden ihre eigenen Entitäts-IDs.
+Geschlossen zeigt die Karte fünf Zeilen: **Hauptschalter**, **Weiß**,
+**Einstellungen**, **Ring**, **Einstellungen**. Der Hauptschalter
 schaltet die ganze Leuchte; die anderen Schalter bedienen die beiden Zonen.
 Im Weiß-Aufklapper stehen Farbtemperatur, Helligkeit und fünf Kelvin-Presets
 (2700, 3600, 4500, 5500, 6500 K). Im Ring-Aufklapper stehen Farbe,
