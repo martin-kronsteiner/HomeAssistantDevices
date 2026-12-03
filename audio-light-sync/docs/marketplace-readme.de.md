@@ -21,19 +21,23 @@ nicht; er sendet nur `pulse` oder `rest` an einen lokalen HA-Webhook.
 
 ## Home Assistant installieren
 
-1. **Einstellungen → Marketplace → Von Link hinzufügen** öffnen,
+1. **Einstellungen → Marketplace → Über Link hinzufügen** öffnen,
    `https://github.com/martin-kronsteiner/AudioLightSync` eintragen und
-   **Hinzufügen** wählen. Das Repository öffnen und **Installieren** wählen.
+   als **Integration** hinzufügen. Das Repository öffnen und **Installieren**
+   wählen. Die Dashboard-Karte ist bereits Teil dieser Integration.
 2. Beim ersten Hinzufügen unter **Einstellungen → Geräte & Dienste → Integration
    hinzufügen → Audio Light Sync** die farbfähige Ziel-Leuchte wählen.
 3. Die neue **Musiksynchronisation** zunächst ausgeschaltet lassen. Unter
    **Konfigurieren** wird der geheime Kopplungspfad für den PC angezeigt.
-   Die vollständige Webhook-Adresse besteht aus der internen HTTPS-Adresse
-   von HA und diesem Pfad. Sie ist ein Geheimnis und gehört weder in Issues
-   noch in Bildschirmfotos.
+   Für die vollständige Webhook-Adresse die interne **HTTPS-Adresse** von HA
+   (die auf dem PC im Browser funktioniert) mit dem angezeigten Pfad
+   verbinden: `https://<HA-Adresse>:8123` + `/api/webhook/<geheimer-Pfad>`.
+   Nur den eigenen angezeigten Pfad verwenden. Die vollständige Adresse ist
+   ein Geheimnis und gehört weder in Issues noch in Bildschirmfotos.
 
-Bei einem Update der Integration fordert HA gegebenenfalls einen Neustart an.
-Bestehende Einstellungen und die PC-Kopplung bleiben erhalten.
+Nach Installation oder Update Home Assistant neu starten, wenn der Marketplace
+dazu auffordert, und die Browserseite neu laden. Bestehende Einstellungen und
+die PC-Kopplung bleiben bei einem Update erhalten.
 
 ### Dashboard-Karte
 
@@ -45,8 +49,8 @@ bei Bedarf im visuellen Karteneditor ändern. Die Karte übersetzt ihre Texte
 nach der HA-Oberflächensprache (Deutsch/Englisch). Für UI-verwaltete Dashboards
 wird sie von der Integration automatisch bereitgestellt.
 
-[Anleitung auf Deutsch](docs/dashboard-card.de.md) ·
-[English instructions](docs/dashboard-card.en.md)
+[Anleitung zur Karte auf Deutsch](https://github.com/martin-kronsteiner/AudioLightSync/blob/main/docs/dashboard-card.de.md) ·
+[English instructions](https://github.com/martin-kronsteiner/AudioLightSync/blob/main/docs/dashboard-card.en.md)
 
 ### Ziel-Leuchte später ändern
 
@@ -65,11 +69,14 @@ der Webhook bleiben erhalten; eine erneute PC-Kopplung ist nicht nötig.
    umstellen.
 2. **Audio Light Sync** im Startmenü öffnen und im Infobereich auf das Symbol
    rechtsklicken → **PC koppeln**. Die vollständige lokale HTTPS-Webhook-Adresse
-   aus HA einfügen. Bei einer älteren vertrauenswürdigen lokalen CA kann die
-   entsprechende Option nötig sein. Es wird kein HA-Benutzer-Token benötigt.
+   aus HA einfügen und **Koppeln** wählen. Die Option **Ältere lokale CA** nur
+   bei einer älteren, auf dem PC bereits vertrauenswürdigen lokalen CA wählen.
+   Es wird kein HA-Benutzer-Token benötigt.
 3. Im Infobereich **Starten** wählen und in HA den Schalter
-   **Musiksynchronisation** einschalten. **Stoppen** beendet die Audioanalyse,
-   der HA-Schalter pausiert sie, während das PC-Programm weiterläuft.
+   **Musiksynchronisation** einschalten. Musik auf dem PC abspielen: Der Ring
+   zeigt zwischen Bassimpulsen die Ruhefarbe und beim Impuls die Impulsfarbe.
+   **Stoppen** beendet die Audioanalyse, der HA-Schalter pausiert sie, während
+   das PC-Programm weiterläuft.
 
 Das Windows-Setup wurde auf einem PC mit Infobereich, Kopplung und
 Musiksynchronisation geprüft. Der Installer ist derzeit nicht digital
@@ -82,7 +89,7 @@ Die Regler für Rauschgrenze, Bass-Mindestpegel, AGC, Impulsdauer, Farbton und
 Helligkeit stehen auf der Geräteseite unter **Konfiguration**. Höhere
 Rauschgrenze und höherer Bass-Mindestpegel vermindern Fehlauslösungen;
 „Impuls ab AGC“ muss über „Ruhe unter AGC“ liegen. Der PC übernimmt Änderungen
-während der Wiedergabe. Die [ausführliche Reglerhilfe](docs/controls.de.md)
+während der Wiedergabe. Die [ausführliche Reglerhilfe](https://github.com/martin-kronsteiner/AudioLightSync/blob/main/docs/controls.de.md)
 erklärt jeden Wert.
 
 Wenn keine Lichtreaktion sichtbar ist: den PC-Status im Infobereich,

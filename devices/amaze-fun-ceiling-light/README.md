@@ -16,22 +16,24 @@ Firmware- und Produktvarianten sind noch nicht geprüft.
 
 ## Tuya Local und Geräteprofil installieren
 
-Für eine **Neuinstallation ohne Dateikopieren** im Home-Assistant-Marketplace
-unter **Aus Link hinzufügen** den öffentlichen
+Für eine **Neuinstallation ohne Dateikopieren** unter
+**Einstellungen → Marketplace → Über Link hinzufügen** den öffentlichen
 [Tuya-Local-Fork mit Geräteprofil](https://github.com/martin-kronsteiner/tuya-local)
 als **Integration** eintragen und installieren. Der Fork enthält das Profil
 bereits im Integrationsordner. Da der Fork keine GitHub-Releases hat, verwendet
 der Marketplace dessen Hauptzweig. Das ist eine eigene Variante von Tuya Local:
 Aktualisierungen des Originals erscheinen im Fork erst nach dessen Abgleich.
 
-1. Home Assistant nach der Installation der Integration neu starten, falls
-   der Marketplace dies verlangt. Unter **Einstellungen → Geräte & Dienste →
-   Tuya Local → Gerät hinzufügen** die Leuchte einrichten. Tuya Local fragt
-   dabei nach den zum eigenen Gerät gehörenden Verbindungsdaten; diese gehören
-   ausschließlich in die private HA-Konfiguration. Im zweiten Schritt das
-   Geräteprofil **Ceiling light with RGB ring** auswählen, falls es nicht
-   automatisch erkannt wird. Eine bereits eingerichtete Leuchte nicht ein
-   zweites Mal hinzufügen.
+1. Home Assistant nach der Installation neu starten, wenn der Marketplace
+   dazu auffordert. Unter **Einstellungen → Geräte & Dienste → Tuya Local →
+   Gerät hinzufügen** die Leuchte einrichten. Am einfachsten die Anmeldung
+   über das eigene Tuya-/Smart-Life-Konto im Tuya-Local-Assistenten wählen;
+   dann das gefundene Gerät auswählen. Falls diese Anmeldung nicht verfügbar
+   ist, fragt der Assistent nach Geräte-ID, lokalem Schlüssel und IP-Adresse.
+   Diese Daten gehören ausschließlich in die private HA-Konfiguration.
+   Im zweiten Schritt **Ceiling light with RGB ring** auswählen, falls es
+   nicht automatisch erkannt wird. Eine bereits eingerichtete Leuchte nicht
+   ein zweites Mal hinzufügen.
 2. Prüfen, ob in HA ein `switch.*`-Eintrag **Main power** und zwei
    `light.*`-Entitäten vorhanden sind: **White** schaltet das weiße Licht,
    **Ring** steuert den Farbring. Der gemeinsame Schalter verwendet DP20.
@@ -40,7 +42,9 @@ Aktualisierungen des Originals erscheinen im Fork erst nach dessen Abgleich.
    `light.homeoffice_ceiling_light_ring`; die Namen können anders lauten.
    Die tatsächlichen IDs im Entitätenverzeichnis nachsehen.
 
-**Bereits offiziell installiertes Tuya Local:** Beide Marketplace-Repositories
+### Bereits offiziell installiertes Tuya Local
+
+Beide Marketplace-Repositories
 verwenden denselben Integrationsnamen `tuya_local` und können nicht gleichzeitig
 installiert werden. Eine bestehende Installation daher nicht für diesen
 Installationsweg einfach überschreiben. Das bestätigte Profil kann vorläufig
@@ -58,18 +62,17 @@ Geräteprofil und bereinigte lokale DP-Daten benötigt, nicht die Dashboard-Kart
 Die [eigenständige Karte](../../dist/ceiling-light-control-card.js) liegt im
 `dist`-Ordner dieses öffentlichen Repositorys. `hacs.json` im
 Repository-Stamm macht es als Dashboard-Plugin installierbar. In Home
-Assistant unter **Einstellungen → Marketplace → Aus Link hinzufügen**
+Assistant unter **Einstellungen → Marketplace → Über Link hinzufügen**
 `https://github.com/martin-kronsteiner/HomeAssistantDevices` eingeben,
 bei Bedarf als Typ **Dashboard** wählen und das Repository hinzufügen.
-Bei der Installation die neueste Karten-Release
-**`ceiling-light-control-card-v1.0.0`** auswählen. Sie enthält die Karte.
+Bei der Installation die angebotene Karten-Version wählen. Aktuell ist das
+**`ceiling-light-control-card-v1.0.0`**; die Release enthält die JS-Karte.
 Danach den Browser neu laden.
 Der Marketplace registriert die JavaScript-Ressource selbst; keine JS-Datei
 nach `/config/www` kopieren und keine Ressource von Hand anlegen. Bei einer
 vorhandenen Testinstallation die selbst angelegte Ressource
 `/local/ceiling-light-control-card.js` entfernen, bevor beide Varianten
-parallel geladen werden. Künftige Windows-Releases liefern die Karte ebenfalls
-als Asset mit aus.
+parallel geladen werden.
 
 Unter **Dashboard bearbeiten → Karte hinzufügen → Manuell** den Inhalt von
 [`ceiling_light_card.yaml`](home-assistant/ceiling_light_card.yaml) einfügen.

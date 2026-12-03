@@ -14,31 +14,38 @@ sind getrennt abgelegt.
   in Home Assistant einstellbar. Der PC sendet keine Audiodaten und braucht
   keinen HA-Benutzer-Token.
 
-## Audio Light Sync installieren
+## Schnellstart ohne Terminal
 
-Für Home Assistant 2026.11 und neuer das separate
-[AudioLightSync-Installations-Repository](https://github.com/martin-kronsteiner/AudioLightSync)
-unter **Einstellungen → Marketplace → Von Link hinzufügen** eintragen, dann
-das Repository öffnen und **Installieren** wählen. Das Windows-Programm und
-die Entwicklungsquellen liegen unter [audio-light-sync/](audio-light-sync/).
-Die [Anleitung](audio-light-sync/README.md) beschreibt Einrichtung, Kopplung,
-Bedienung und bekannte Grenzen.
+Home Assistant **2026.11 oder neuer** mit Marketplace wird vorausgesetzt.
+Die drei Teile werden getrennt installiert; **Audio Light Sync ist optional**.
 
-Dieses Sammel-Repository ist als Dashboard-Plugin für die
-[Deckenleuchten-Karte](dist/ceiling-light-control-card.js) eingerichtet:
-**Marketplace → Aus Link hinzufügen** und dieses öffentliche Repository
-als Dashboard hinzufügen. Die neueste Karten-Release enthält die benötigte
-JavaScript-Datei (siehe [Lampenanleitung](devices/amaze-fun-ceiling-light/README.md)).
-Die Karte braucht weder `card-mod` noch
-`expander-card`. Für Audio Light Sync gibt es weiterhin das separate
-Installations-Repository; dessen Integration entsteht aus
-`audio-light-sync/tools/build_marketplace_repository.py`.
+1. **Leuchte einbinden:** Wenn Tuya Local noch nicht installiert ist, im
+   Marketplace über **Über Link hinzufügen** den
+   [Tuya-Local-Fork mit Lampenprofil](https://github.com/martin-kronsteiner/tuya-local)
+   als **Integration** hinzufügen und installieren. Die Leuchte anschließend
+   unter **Einstellungen → Geräte & Dienste → Tuya Local** hinzufügen und das
+   Profil **Ceiling light with RGB ring** auswählen. Bei einer bestehenden
+   Tuya-Local-Installation zuerst die
+   [Hinweise zur vorhandenen Installation](devices/amaze-fun-ceiling-light/README.md#bereits-offiziell-installiertes-tuya-local)
+   lesen; beide Varianten können nicht nebeneinander installiert werden.
+2. **Lampenkarte hinzufügen:** Dieses Repository
+   `https://github.com/martin-kronsteiner/HomeAssistantDevices` im Marketplace
+   über **Über Link hinzufügen** als **Dashboard** hinzufügen und installieren.
+   Browserseite neu laden, dann im Dashboard eine Karte vom Typ
+   `custom:ceiling-light-control-card` einfügen und Hauptschalter, Weiß und
+   Ring auswählen. Die [Lampen-Anleitung](devices/amaze-fun-ceiling-light/README.md)
+   zeigt die genaue Reihenfolge und eine Karten-Vorlage. `card-mod` und
+   `expander-card` sind nicht erforderlich.
+3. **Musikring optional:** Das separate
+   [AudioLightSync-Repository](https://github.com/martin-kronsteiner/AudioLightSync)
+   als **Integration** installieren, den Ring als Ziel wählen und danach die
+   Windows-App installieren und koppeln. Die
+   [Schritt-für-Schritt-Anleitung](audio-light-sync/docs/marketplace-readme.de.md)
+   enthält Download, Kopplung und erste Funktionsprüfung.
 
-Das [Geräteprofil](devices/amaze-fun-ceiling-light/tuya-local/amaze_fun_ceiling_light.yaml)
-ist zusätzlich im [Tuya-Local-Fork](https://github.com/martin-kronsteiner/tuya-local)
-enthalten. Für eine Neuinstallation lässt sich dieser Fork als Integration
-aus dem Marketplace installieren. Die Dashboard-Karte bleibt eine eigene
-Marketplace-Installation.
+Die Gerätedateien, Quelltexte und Entwicklerwerkzeuge liegen in diesem
+Repository; für den normalen Installationsweg werden sie nicht einzeln
+kopiert oder gebaut.
 
 ## Mitwirken
 
