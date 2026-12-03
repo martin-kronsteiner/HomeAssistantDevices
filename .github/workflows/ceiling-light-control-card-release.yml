@@ -2,6 +2,10 @@ name: Ceiling light dashboard card release
 
 on:
   push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/ceiling-light-control-card-release.yml'
     tags:
       - 'ceiling-light-control-card-v*'
 
@@ -25,8 +29,19 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/ceiling-light-control-card.js \
-            --verify-tag \
-            --latest \
-            --title "Ceiling Light Control Card ${GITHUB_REF_NAME#ceiling-light-control-card-v}" \
-            --notes "Standalone dashboard card for a shared main switch, white light, and RGB ring."
+          if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
+            tag=ceiling-light-control-card-v1.0.0
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "Initial dashboard release already exists."
+              exit 0
+            fi
+            gh release create "$tag" dist/ceiling-light-control-card.js \
+              --target "$GITHUB_SHA" --latest \
+              --title "Ceiling Light Control Card 1.0.0" \
+              --notes "Standalone dashboard card for a shared main switch, white light, and RGB ring."
+          else
+            gh release create "$GITHUB_REF_NAME" dist/ceiling-light-control-card.js \
+              --verify-tag --latest \
+              --title "Ceiling Light Control Card ${GITHUB_REF_NAME#ceiling-light-control-card-v}" \
+              --notes "Standalone dashboard card for a shared main switch, white light, and RGB ring."
+          fi
