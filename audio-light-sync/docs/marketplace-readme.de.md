@@ -16,7 +16,7 @@ nicht; er sendet nur `pulse` oder `rest` an einen lokalen HA-Webhook.
   und Farbring den **Ring** wählen. Andere Musik-/Effektmodi der Leuchte vorher
   ausschalten, damit sie HA-Farbbefehle annimmt.
 - Windows-PC mit Audioausgabe über WASAPI. Das Windows-Programm wird separat
-  über das [Windows-Setup](https://github.com/martin-kronsteiner/HomeAssistantDevices/releases/download/audio-light-sync-windows-v0.1.7/AudioLightSync-Setup-0.1.7.exe)
+  über das [Windows-Setup](https://github.com/martin-kronsteiner/HomeAssistantDevices/releases/download/audio-light-sync-windows-v0.1.8/AudioLightSync-Setup-0.1.8.exe)
   installiert.
 
 ## Home Assistant installieren
@@ -56,7 +56,7 @@ der Webhook bleiben erhalten; eine erneute PC-Kopplung ist nicht nötig.
 
 ## Windows installieren und koppeln
 
-1. [AudioLightSync-Setup-0.1.7.exe herunterladen](https://github.com/martin-kronsteiner/HomeAssistantDevices/releases/download/audio-light-sync-windows-v0.1.7/AudioLightSync-Setup-0.1.7.exe)
+1. [AudioLightSync-Setup-0.1.8.exe herunterladen](https://github.com/martin-kronsteiner/HomeAssistantDevices/releases/download/audio-light-sync-windows-v0.1.8/AudioLightSync-Setup-0.1.8.exe)
    und starten. Für spätere Versionen steht die aktuelle Setup-Datei unter
    [Windows-Releases](https://github.com/martin-kronsteiner/HomeAssistantDevices/releases).
    Der Installer bringt die benötigten Python-Komponenten mit und erstellt

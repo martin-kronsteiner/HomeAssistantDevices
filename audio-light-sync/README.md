@@ -77,7 +77,7 @@ Endnutzerweg.
 
 ## Windows-Installation
 
-[AudioLightSync-Setup-0.1.7.exe herunterladen](https://github.com/martin-kronsteiner/HomeAssistantDevices/releases/download/audio-light-sync-windows-v0.1.7/AudioLightSync-Setup-0.1.7.exe)
+[AudioLightSync-Setup-0.1.8.exe herunterladen](https://github.com/martin-kronsteiner/HomeAssistantDevices/releases/download/audio-light-sync-windows-v0.1.8/AudioLightSync-Setup-0.1.8.exe)
 oder die aktuelle Version unter [Windows-Releases](https://github.com/martin-kronsteiner/HomeAssistantDevices/releases)
 wählen. Ein Windows-Build erzeugt eine `AudioLightSync-Setup-<Version>.exe`. Der
 Installer enthält Python, NumPy, SoundCard und das Tray-Programm; Endnutzer
