@@ -1,7 +1,14 @@
-# Dashboard card for the two Tuya Local light entities.
-# Replace both example entity IDs with the IDs shown in your HA installation.
+# Dashboard card for the Tuya Local master switch and two light entities.
+# Replace all three example entity IDs with the IDs shown in your HA installation.
 type: vertical-stack
 cards:
+  - type: tile
+    entity: switch.ceiling_light_main_power
+    name: Deckenleuchte · Hauptschalter
+    icon: mdi:ceiling-light
+    features_position: inline
+    features:
+      - type: toggle
   - type: grid
     title: Weiß
     columns: 2
@@ -21,8 +28,8 @@ cards:
           - type: light-brightness
       - type: tile
         entity: light.ceiling_light_white
-        name: Farbtemperatur
-        hide_state: true
+        name: Farbtemperatur (K)
+        state_content: color_temp_kelvin
         features:
           - type: light-color-temp
       - type: tile

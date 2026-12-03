@@ -1,8 +1,9 @@
 # Amaze Fun Ceiling Light mit Farbring
 
 Diese Leuchte wird durch [Tuya Local](https://github.com/make-all/tuya-local)
-als zwei unabhängige Licht-Entitäten eingebunden: weißes Hauptlicht und
-farbiger Ring. Das hier veröffentlichte [Geräteprofil](tuya-local/amaze_fun_ceiling_light.yaml)
+mit einem gemeinsamen Hauptschalter und zwei Licht-Entitäten eingebunden:
+weißes Hauptlicht und farbiger Ring. Das hier veröffentlichte
+[Geräteprofil](tuya-local/amaze_fun_ceiling_light.yaml)
 ordnet die Tuya-Datenpunkte zu. Die [Dashboard-Karte](home-assistant/ceiling_light_card.yaml)
 steuert beide Entitäten mit Home-Assistant-Bordmitteln; `card-mod` ist dafür
 nicht erforderlich. Das Profil wurde mit einem Gerät mit der Produkt-ID
@@ -27,10 +28,16 @@ Firmware- und Produktvarianten sind noch nicht geprüft.
    Geräteprofil **Ceiling light with RGB ring** auswählen, falls es nicht
    automatisch erkannt wird. Eine bereits eingerichtete Leuchte nicht ein
    zweites Mal hinzufügen.
-4. Prüfen, ob in HA zwei `light.*`-Entitäten vorhanden sind: **White** schaltet
-   das Hauptlicht, **Ring** steuert den Farbring. Bei unserem Gerät waren es
+4. Prüfen, ob in HA ein `switch.*` für **Main power** und zwei `light.*`-
+   Entitäten vorhanden sind: **White** schaltet das Hauptlicht, **Ring**
+   steuert den Farbring. Der Hauptschalter nutzt Tuya-Datenpunkt 20
+   (`switch_led`), die beiden Teillichter die Datenpunkte 107 und 108.
+   Bei unserem Gerät hießen die Licht-Entitäten
    `light.homeoffice_ceiling_light_white` und
    `light.homeoffice_ceiling_light_ring`; die Namen können anders lauten.
+   Nach einer Änderung des Geräteprofils die bestehende Tuya-Local-Integration
+   neu laden beziehungsweise HA neu starten und prüfen, ob der neue Schalter
+   angelegt wurde.
 
 Tuya Local bezieht Geräteprofile aus seinem eigenen `devices`-Verzeichnis.
 Dieses Sammel-Repository lässt sich daher **nicht** als zusätzlicher
@@ -47,9 +54,13 @@ Netzwerkdaten bereinigen.
 
 Unter **Dashboard bearbeiten → Karte hinzufügen → Manuell** den Inhalt von
 [`ceiling_light_card.yaml`](home-assistant/ceiling_light_card.yaml) einfügen.
-Vor dem Speichern beide Beispiel-IDs durch die tatsächlichen HA-Entitäts-IDs
-ersetzen. Die Karte enthält Schalter, Helligkeit und Farbtemperatur für das
-Hauptlicht sowie Schalter, Helligkeit und Farbauswahl für den Ring.
+Vor dem Speichern alle drei Beispiel-IDs durch die tatsächlichen
+HA-Entitäts-IDs ersetzen. Die Karte enthält den gemeinsamen Hauptschalter,
+Schalter und Helligkeit für beide Teillichter, Farbtemperatur für das weiße
+Licht sowie Farbauswahl für den Ring. Die Farbtemperatur wird über das
+HA-Attribut `color_temp_kelvin` als Zahl unter der Bezeichnung
+**Farbtemperatur (K)** angezeigt. Das SI-Einheitenzeichen ist `K` ohne
+Gradzeichen.
 Farb-Favoriten werden in Home Assistant im Detaildialog des jeweiligen Lichts
 eingestellt. Die Karte benötigt keine weitere Erweiterung.
 
