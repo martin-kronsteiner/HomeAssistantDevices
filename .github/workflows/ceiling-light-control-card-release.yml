@@ -27,5 +27,6 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" dist/ceiling-light-control-card.js \
             --verify-tag \
+            --latest \
             --title "Ceiling Light Control Card ${GITHUB_REF_NAME#ceiling-light-control-card-v}" \
             --notes "Standalone dashboard card for a shared main switch, white light, and RGB ring."
