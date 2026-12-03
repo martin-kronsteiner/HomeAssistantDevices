@@ -1,6 +1,6 @@
 # Dashboard-Karte „Musikring“
 
-Nach Installation von Audio Light Sync 0.1.6 und einem Neustart von Home
+Nach Installation von Audio Light Sync 0.1.7 und einem Neustart von Home
 Assistant im gewünschten Dashboard **Karte hinzufügen → Audio Light Sync**
 wählen. Im visuellen Editor können optional Titel und Musiksynchronisations-
 Schalter geändert werden; bei nur einem Gerät ist keine Auswahl nötig.
@@ -23,7 +23,7 @@ Der aufklappbare Bereich gilt nur für die gerade geöffnete Karte und ändert
 keine HA-Helfer. Das JavaScript wird von der Integration ausgeliefert und in
 einem normalen, über die UI verwalteten Dashboard automatisch registriert.
 Bei einem Dashboard mit YAML-verwalteten **Ressourcen** ist einmalig der Eintrag
-`/audio_light_sync_static/audio-light-sync-card.js?v=0.1.6` als Modul nötig.
+`/audio_light_sync_static/audio-light-sync-card.js?v=0.1.7` als Modul nötig.
 
 Falls die Karte nach dem Update zunächst fehlt: Browserseite neu laden und
-prüfen, ob die HA-Integration 0.1.6 läuft.
+prüfen, ob die HA-Integration 0.1.7 läuft.

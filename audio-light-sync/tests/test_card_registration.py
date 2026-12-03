@@ -49,7 +49,7 @@ class CardRegistrationTests(unittest.IsolatedAsyncioTestCase):
         await async_register_card(hass)
         self.assertEqual(len(hass.http.paths), 1)
         self.assertEqual([item["id"] for item in resources.items], ["other", "als"])
-        self.assertIn("?v=0.1.6", resources.items[-1]["url"])
+        self.assertIn("?v=0.1.7", resources.items[-1]["url"])
         await async_remove_card(hass)
         self.assertEqual([item["id"] for item in resources.items], ["other"])
 

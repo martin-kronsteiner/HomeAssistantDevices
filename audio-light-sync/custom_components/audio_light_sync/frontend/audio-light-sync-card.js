@@ -45,7 +45,7 @@ const CSS = `
   ha-card { overflow: hidden; color: var(--primary-text-color); container-type: inline-size; }
   .row { display: flex; align-items: center; gap: 12px; padding: 14px 18px; }
   .top { border-bottom: 1px solid var(--divider-color); }
-  .title { flex: 1; min-width: 0; font-size: 19px; font-weight: 500; }
+  .title { flex: 1; min-width: 0; font-size: 22px; font-weight: 600; }
   .power { display: flex; align-items: stretch; width: clamp(98px, 42%, 212px);
     height: 36px; padding: 0; border: 0; border-radius: 12px; overflow: hidden;
     background: var(--secondary-background-color); cursor: pointer; flex: none; }
@@ -65,15 +65,15 @@ const CSS = `
     color: var(--secondary-text-color); transition: transform .18s ease; }
   .expand[aria-expanded="true"] .chevron { transform: rotate(180deg); }
   .detail { border-top: 1px solid var(--divider-color); padding: 4px 18px 16px; }
-  h3 { font-size: 13px; font-weight: 600; margin: 20px 0 8px; }
+  h3 { font-size: 15px; font-weight: 600; margin: 20px 0 8px; }
   .control { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 1fr) auto;
     align-items: center; gap: 9px; min-height: 43px; font-size: 14px; }
-  .control label { min-width: 0; overflow-wrap: anywhere; }
+  .control label { min-width: 0; overflow-wrap: anywhere; font-weight: 400; }
   .control output { text-align: right; white-space: nowrap; min-width: 42px;
     font-variant-numeric: tabular-nums; }
   input[type=range] { width: 100%; min-width: 0; accent-color: var(--primary-color); cursor: pointer; }
   .color { padding: 8px 0 12px; }
-  .color label { display: block; font-size: 14px; margin-bottom: 8px; }
+  .color label { display: block; font-size: 14px; font-weight: 400; margin-bottom: 8px; }
   .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
   .swatch { width: 29px; height: 29px; border-radius: 50%; cursor: pointer;
     border: 2px solid var(--card-background-color, var(--ha-card-background, #fff));
