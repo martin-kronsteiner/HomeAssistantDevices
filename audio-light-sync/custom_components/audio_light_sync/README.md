@@ -18,7 +18,7 @@ Entity and device names are translated in English and German through
 `icons.json`. The Music sync switch stays in **Controls**; the ten numeric
 settings use the **Configuration** entity category. Home Assistant's device
 page sorts each category by localized entity name, so this integration cannot
-specify a custom row order there. Version 0.1.7 bundles a dashboard card with
+specify a custom row order there. Version 0.1.8 bundles a dashboard card with
 split power control, collapsible settings, color swatches, and a visual editor. It registers
 itself for UI-managed dashboard resources. Existing entity unique IDs and saved values stay
 the same after this change; user-customized entity names and icons take

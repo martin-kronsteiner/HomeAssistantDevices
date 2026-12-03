@@ -8,7 +8,7 @@ from homeassistant.components.http import StaticPathConfig
 from .const import DOMAIN
 
 CARD_PATH = "/audio_light_sync_static/audio-light-sync-card.js"
-CARD_VERSION = "0.1.7"
+CARD_VERSION = "0.1.8"
 CARD_URL = f"{CARD_PATH}?v={CARD_VERSION}"
 
 
