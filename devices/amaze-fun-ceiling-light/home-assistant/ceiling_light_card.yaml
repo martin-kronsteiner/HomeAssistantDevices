@@ -24,6 +24,33 @@ cards:
           - type: light-brightness
           - type: light-color-temp
           - type: light-color-favorites
+        # Optional: card-mod adds a cooler blue end to HA's standard slider.
+        # The control and Kelvin range continue to come from Home Assistant.
+        card_mod:
+          style:
+            "hui-card-features $":
+              "hui-card-feature $":
+                "hui-light-color-temp-card-feature $": |
+                  ha-control-slider {
+                    --control-slider-background: linear-gradient(
+                      to right,
+                      #ffae58 0%,
+                      #ffdfb9 30%,
+                      #fffaf3 52%,
+                      #dcecff 75%,
+                      #a5ceff 100%
+                    ) !important;
+                  }
+                  ha-control-slider:dir(rtl) {
+                    --control-slider-background: linear-gradient(
+                      to left,
+                      #ffae58 0%,
+                      #ffdfb9 30%,
+                      #fffaf3 52%,
+                      #dcecff 75%,
+                      #a5ceff 100%
+                    ) !important;
+                  }
   - type: grid
     title: Ring
     columns: 1

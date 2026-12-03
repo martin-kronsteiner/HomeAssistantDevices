@@ -65,7 +65,13 @@ HA-Attribut `color_temp_kelvin` als Zahl unter der Bezeichnung
 **Farbtemperatur (K)** angezeigt. Das SI-Einheitenzeichen ist `K` ohne
 Gradzeichen.
 Farb-Favoriten werden in Home Assistant im Detaildialog des jeweiligen Lichts
-eingestellt. Die Karte benötigt keine weitere Erweiterung.
+eingestellt. Die Steuerfunktionen der Karte benötigen keine weitere
+Erweiterung. Für den hellblauen Farbverlauf am kühlen Ende der
+Farbtemperatur-Leiste ist zusätzlich
+[`card-mod`](https://github.com/thomasloven/lovelace-card-mod) nötig. Ohne
+`card-mod` zeigt Home Assistant seinen normalen Verlauf an; der Regler
+funktioniert weiterhin. Der Verlauf verändert nur die Anzeige, nicht den
+Kelvin-Bereich oder die Farbbefehle an die Leuchte.
 
 Der Ring nimmt lokale Farbbefehle im **Colour-Modus** an. Im Musikmodus der
 Smart-Life-App kann die Leuchte ihre Farbe selbst vorgeben; für lokale
