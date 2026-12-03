@@ -1,14 +1,15 @@
 # Amaze Fun Ceiling Light mit Farbring
 
 Diese Leuchte wird durch [Tuya Local](https://github.com/make-all/tuya-local)
-mit zwei Licht-Entitäten eingebunden: weißes Hauptlicht und farbiger Ring.
-Der gemeinsame Hauptschalter ist eine Home-Assistant-Lichtgruppe aus beiden.
+mit einem gemeinsamen Schalter und zwei Licht-Entitäten eingebunden: weißes
+Hauptlicht und farbiger Ring. Der gemeinsame Schalter verwendet Tuya-Datenpunkt
+20 (`switch_led`), die beiden Teillichter die Datenpunkte 107 und 108.
 Das hier veröffentlichte
 [Geräteprofil](tuya-local/amaze_fun_ceiling_light.yaml)
-ordnet die Tuya-Datenpunkte zu. Die [Dashboard-Karte](home-assistant/ceiling_light_card.yaml)
-steuert beide Entitäten. Für den gemeinsamen Kartenrahmen und den kühlen
-Farbverlauf kann optional
-[`card-mod`](https://github.com/thomasloven/lovelace-card-mod) verwendet werden.
+ordnet die Tuya-Datenpunkte zu. Die eigenständige
+[Dashboard-Karte](../../dist/ceiling-light-control-card.js)
+steuert die drei Entitäten. Sie enthält Aufklapper, Regler und Presets selbst;
+`card-mod` und `expander-card` werden nicht benötigt.
 Das Profil wurde mit einem Gerät mit der Produkt-ID
 `ol4me2arva8zpjuc` und Tuya Local 2026.11.2 verwendet. Andere
 Firmware- und Produktvarianten sind noch nicht geprüft.
@@ -31,16 +32,16 @@ Firmware- und Produktvarianten sind noch nicht geprüft.
    Geräteprofil **Ceiling light with RGB ring** auswählen, falls es nicht
    automatisch erkannt wird. Eine bereits eingerichtete Leuchte nicht ein
    zweites Mal hinzufügen.
-4. Prüfen, ob in HA zwei `light.*`-Entitäten vorhanden sind: **White**
-   schaltet das Hauptlicht, **Ring** steuert den Farbring. Die Teillichter
-   nutzen die Tuya-Datenpunkte 107 und 108.
+4. Prüfen, ob in HA ein `switch.*`-Eintrag **Main power** und zwei
+   `light.*`-Entitäten vorhanden sind: **White** schaltet das weiße Licht,
+   **Ring** steuert den Farbring. Der gemeinsame Schalter verwendet DP20.
    Bei unserem Gerät hießen die Licht-Entitäten
    `light.homeoffice_ceiling_light_white` und
    `light.homeoffice_ceiling_light_ring`; die Namen können anders lauten.
-   Ein älterer Profilstand enthielt zusätzlich einen nicht als gemeinsamer
-   Schalter bestätigten `switch.*`-Eintrag für Datenpunkt 20. Dieser wird
-   für die Karte nicht verwendet. Bei einer bestehenden Installation muss
-   das Geräteprofil für die neue Karte nicht erneut kopiert werden.
+   Bei einer bestehenden Installation mit einem älteren Profilstand das
+   Geräteprofil aktualisieren und Tuya Local beziehungsweise Home Assistant
+   neu starten, damit die Schalter-Entität angelegt wird. Die tatsächliche
+   `switch.*`-ID im Entitätenverzeichnis nachsehen.
 
 Tuya Local bezieht Geräteprofile aus seinem eigenen `devices`-Verzeichnis.
 Dieses Sammel-Repository lässt sich daher **nicht** als zusätzlicher
@@ -55,43 +56,32 @@ Netzwerkdaten bereinigen.
 
 ## Dashboard-Karte hinzufügen
 
-Zuerst unter **Einstellungen → Geräte & Dienste → Helfer → Helfer erstellen →
-Gruppe → Lichtgruppe** eine Gruppe **Deckenleuchte gesamt** anlegen. Als
-Mitglieder die beiden Tuya-Local-Entitäten **White** und **Ring** wählen;
-**Mitglieder ausblenden** deaktiviert lassen, damit beide einzeln bedienbar
-bleiben. Die Option **Alle Entitäten** deaktiviert lassen: Der Hauptschalter
-zeigt dann „an“, sobald mindestens eines der beiden Lichter an ist. Beim
-Schalten der Gruppe werden beide gemeinsam ein- oder ausgeschaltet. Die
-zugewiesene `light.*`-ID der Gruppe notieren.
-
-Für den gemeinsamen Rahmen und den kühlen Farbverlauf kann optional
-`card-mod` im Marketplace installiert werden. Die Schalter und Regler
-funktionieren auch ohne diese optische Ergänzung.
+Die [eigenständige Karte](../../dist/ceiling-light-control-card.js) liegt im
+`dist`-Ordner dieses öffentlichen Repositorys. `hacs.json` im
+Repository-Stamm macht es als Dashboard-Plugin installierbar. In Home
+Assistant unter **Einstellungen → Marketplace → Aus Link hinzufügen**
+`https://github.com/martin-kronsteiner/HomeAssistantDevices` eingeben,
+bei Bedarf als Typ **Dashboard** wählen, das Repository hinzufügen und
+installieren. Danach den Browser neu laden. Der Marketplace registriert die
+JavaScript-Ressource selbst. Diese Anleitung gilt, sobald die Änderungen
+auf dem öffentlichen Hauptzweig verfügbar sind.
 
 Unter **Dashboard bearbeiten → Karte hinzufügen → Manuell** den Inhalt von
 [`ceiling_light_card.yaml`](home-assistant/ceiling_light_card.yaml) einfügen.
-Vor dem Speichern `light.ceiling_light_all` durch die tatsächliche ID der
-Lichtgruppe ersetzen. Weiß und Ring enthalten bereits die HomeOffice-IDs
-`light.homeoffice_ceiling_light_white` und
-`light.homeoffice_ceiling_light_ring`; in einer anderen HA-Installation
-werden diese beiden Entitäten im visuellen Editor ausgewählt.
-**Oben keine der beiden einzelnen Lichter auswählen**;
-sonst steuert der Hauptschalter nur Weiß oder nur Ring. Die Karte enthält den gemeinsamen Hauptschalter,
-Schalter und Helligkeit für beide Teillichter, Farbtemperatur für das weiße
-Licht sowie Farbauswahl für den Ring. **Weiß und Ring werden jeweils nur
-einmal als Entität gewählt:** Jede Bereichskachel enthält vier Funktionen.
-Der Hauptschalter ist die dritte Entität (Lichtgruppe). Ein gemeinsamer
-Rahmen umfasst alle drei Bereiche; die inneren Kacheln sind transparent.
-Die Vorlage verwendet eine native `vertical-stack`-Karte, damit der visuelle
-Editor für die Karten und ihre Entitätsauswahl zur Verfügung steht.
-Die Darstellung ist damit kompakter als vier getrennte Kacheln pro Bereich.
-Die Farbtemperatur wird über das
-HA-Attribut `color_temp_kelvin` als Zahl unter der Bezeichnung
-**Farbtemperatur (K)** angezeigt. Das SI-Einheitenzeichen ist `K` ohne
-Gradzeichen.
-Farb-Favoriten werden in Home Assistant im Detaildialog des jeweiligen Lichts
-eingestellt. Der Verlauf verändert nur die Anzeige, nicht den Kelvin-Bereich
-oder die Farbbefehle an die Leuchte.
+Im visuellen Editor können der DP20-Hauptschalter und die beiden Licht-Entitäten
+danach separat ausgewählt werden. Die Vorlage enthält die bestätigten
+HomeOffice-IDs. Die Karten-Komponente ist nicht an Tuya Local gebunden: Sie
+kann für jede Leuchte mit einem gemeinsamen `switch` sowie einem Weiß- und
+einem RGB-`light` durch Auswahl der drei Entitäten erneut verwendet werden.
+Andere Installationen verwenden ihre eigenen Entitäts-IDs.
+Geschlossen zeigt die Karte fünf Zeilen: **Hauptschalter**, **Weiß**,
+**Einstellungen**, **Ring**, **Einstellungen**. Der Hauptschalter
+schaltet die ganze Leuchte; die anderen Schalter bedienen die beiden Zonen.
+Im Weiß-Aufklapper stehen Farbtemperatur, Helligkeit und fünf Kelvin-Presets
+(2700, 3600, 4500, 5500, 6500 K). Im Ring-Aufklapper stehen Farbe,
+Sättigung, Helligkeit und acht kräftige Farben in einer Reihe. Die beiden
+Aufklapper starten geschlossen. Die Karte verwendet nur Home Assistants
+Licht- und Schalterdienste; Audio Light Sync ist nicht erforderlich.
 
 Der Ring nimmt lokale Farbbefehle im **Colour-Modus** an. Im Musikmodus der
 Smart-Life-App kann die Leuchte ihre Farbe selbst vorgeben; für lokale
