@@ -1,0 +1,89 @@
+broadlink_schreibtischlampe_rf_rc_anlernen_batch:
+  alias: Broadlink – Schreibtischlampe RF-RC anlernen (Batch)
+  mode: queued
+  sequence:
+  - action: remote.learn_command
+    target:
+      entity_id: remote.example_rf
+    data:
+      device: schreibtischlampe
+      command_type: rf
+      command:
+      - power
+      - helligkeit
+      - farbtemperatur
+      - eco
+      - mode
+      - timer
+  description: ''
+schreibtischlampe_power:
+  alias: Schreibtischlampe – Power
+  mode: single
+  sequence:
+  - action: remote.send_command
+    target:
+      entity_id: remote.example_rf
+    data:
+      device: schreibtischlampe
+      command: power
+  description: ''
+schreibtischlampe_helligkeit:
+  alias: Schreibtischlampe – Helligkeit
+  mode: single
+  sequence:
+  - action: remote.send_command
+    target:
+      entity_id: remote.example_rf
+    data:
+      device: schreibtischlampe
+      command: helligkeit
+      hold_secs: 1
+  description: ''
+schreibtischlampe_farbtemperatur:
+  alias: Schreibtischlampe – Farbtemperatur
+  mode: single
+  sequence:
+  - action: remote.send_command
+    target:
+      entity_id: remote.example_rf
+    data:
+      device: schreibtischlampe
+      command: farbtemperatur
+  description: ''
+  icon: mdi:palette
+schreibtischlampe_eco:
+  alias: Schreibtischlampe – Eco
+  mode: single
+  sequence:
+  - action: remote.send_command
+    target:
+      entity_id: remote.example_rf
+    data:
+      device: schreibtischlampe
+      command: eco
+  description: ''
+  icon: material-symbols:eco
+schreibtischlampe_mode:
+  alias: Schreibtischlampe – Mode
+  mode: single
+  sequence:
+  - action: remote.send_command
+    target:
+      entity_id: remote.example_rf
+    data:
+      device: schreibtischlampe
+      command: mode
+  description: ''
+  icon: material-symbols:auto-mode-rounded
+schreibtischlampe_timer:
+  alias: Schreibtischlampe – Timer
+  mode: single
+  sequence:
+  - action: remote.send_command
+    target:
+      entity_id: remote.example_rf
+    data:
+      device: schreibtischlampe
+      command: timer
+  description: ''
+  icon: mdi:sleep-off

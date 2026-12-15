@@ -287,3 +287,141 @@ if (!window.customCards.some(card => card.type === "ceiling-light-control-card")
   window.customCards.push({ type: "ceiling-light-control-card", name: "Ceiling Light Control",
     description: WORDS[lang].title, preview: true });
 }
+
+/* Stateless RF desk light card. Kept in the existing HACS entry point. */
+(() => {
+  const fields = [
+    ['power_entity', 'Hauptschalter', 'Power', 'mdi:desk-lamp', 'mdi:power'],
+    ['brightness_entity', 'Helligkeit', 'Brightness', 'mdi:brightness-6', 'mdi:brightness-6'],
+    ['temperature_entity', 'Farbtemperatur', 'Color temperature', 'mdi:palette', 'mdi:palette'],
+    ['eco_entity', 'Eco', 'Eco', 'mdi:leaf', 'mdi:leaf'],
+    ['mode_entity', 'Mode', 'Mode', 'mdi:tune-variant', 'mdi:tune-variant'],
+    ['timer_entity', 'Timer', 'Timer', 'mdi:timer-outline', 'mdi:timer-outline'],
+  ];
+  const german = language => language?.startsWith('de');
+  const styles = CSS + `
+    .impulse { display:grid; place-items:center; width:clamp(98px,42%,212px);
+      height:36px; border:0; border-radius:12px; padding:0; flex:none;
+      color:var(--primary-text-color); background:var(--secondary-background-color); cursor:pointer; }
+    .impulse ha-icon { width:24px; height:24px; --mdc-icon-size:24px; }
+    .impulse:hover:not(:disabled) { background:color-mix(in srgb,var(--primary-text-color) 12%,var(--secondary-background-color)); }
+    .impulse:active:not(:disabled) { background:var(--primary-color); }
+    .impulse:disabled { opacity:.5; cursor:default; }
+    .detail { padding:0; }
+  `;
+  class DeskLightControlCard extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({mode:'open'});
+      this._config = {};
+      this._open = false;
+      this._busy = false;
+      this._error = '';
+    }
+    setConfig(config) {
+      for (const [field] of fields) {
+        if (config[field] && (typeof config[field] !== 'string' || !/^script\.[a-z0-9_]+$/.test(config[field])))
+          throw new Error(field + ' must be a script entity');
+      }
+      this._config = {...config};
+      this._signature = undefined;
+      this._error = '';
+      this._render();
+    }
+    set hass(hass) {
+      this._hass = hass;
+      const signature = JSON.stringify([hass.language, ...fields.map(([field]) => this._available(this._config[field]))]);
+      if (signature !== this._signature) {
+        this._signature = signature;
+        this._render();
+      }
+    }
+    static getStubConfig() { return {}; }
+    static getConfigForm() {
+      const de = german(document.documentElement.lang);
+      return {
+        schema: [{name:'title', selector:{text:{}}}, ...fields.map(([name]) => ({name, required:true, selector:{entity:{filter:{domain:'script'}}}}))],
+        computeLabel: field => field.name === 'title' ? (de ? 'Titel' : 'Title') : fields.find(([name]) => name === field.name)?.[de ? 1 : 2],
+      };
+    }
+    getCardSize() { return this._open ? 7 : 2; }
+    getGridOptions() { return {columns:12,min_columns:6,rows:'auto'}; }
+    _el(tag, cls, value) {
+      const el = document.createElement(tag);
+      if (cls) el.className = cls;
+      if (value !== undefined) el.textContent = value;
+      return el;
+    }
+    _icon(name) {
+      const icon = this._el('ha-icon');
+      icon.setAttribute('icon',name);
+      return icon;
+    }
+    _available(entity) {
+      const state = this._hass?.states?.[entity];
+      return Boolean(state && !['unknown','unavailable'].includes(state.state));
+    }
+    async _send(entity) {
+      if (this._busy || !this._available(entity)) return;
+      this._busy = true;
+      this._error = '';
+      this._render();
+      try {
+        await this._hass.callService('script','turn_on',{entity_id:entity});
+      } catch (error) {
+        this._error = String(error);
+      } finally {
+        this._busy = false;
+        this._render();
+      }
+    }
+    _row(parent, field, de) {
+      const [key, deLabel, enLabel, glyph, action] = field;
+      const label = de ? deLabel : enLabel;
+      const entity = this._config[key];
+      const row = this._el('div','row');
+      const badge = this._el('span','icon');
+      badge.append(this._icon(glyph));
+      const text = this._el('span','label',label);
+      if (!this._available(entity)) text.append(this._el('span','state',de ? 'Entität nicht verfügbar' : 'Entity unavailable'));
+      const button = this._el('button','impulse');
+      button.type = 'button';
+      button.setAttribute('aria-label',label);
+      button.disabled = this._busy || !this._available(entity);
+      button.append(this._icon(action));
+      button.addEventListener('click',() => this._send(entity));
+      row.append(badge,text,button);
+      parent.append(row);
+    }
+    _render() {
+      if (!this._hass) return;
+      const de = german(this._hass.language);
+      const card = this._el('ha-card');
+      this.shadowRoot.replaceChildren(this._el('style','',styles),card);
+      card.append(this._el('div','heading',this._config.title || (de ? 'Schreibtischlampe' : 'Desk light')));
+      this._row(card,fields[0],de);
+      const section = this._el('div','section');
+      const expand = this._el('button','expand',de ? 'Einstellungen' : 'Settings');
+      expand.type = 'button';
+      expand.setAttribute('aria-expanded',String(this._open));
+      expand.append(this._icon(this._open ? 'mdi:chevron-up' : 'mdi:chevron-down'));
+      expand.addEventListener('click',() => { this._open = !this._open; this._render(); });
+      section.append(expand);
+      if (this._open) {
+        const detail = this._el('div','detail');
+        for (const field of fields.slice(1)) this._row(detail,field,de);
+        section.append(detail);
+      }
+      card.append(section);
+      if (this._error) {
+        const message = this._el('div','message',this._error);
+        message.setAttribute('role','alert');
+        card.append(message);
+      }
+    }
+  }
+  if (!customElements.get('desk-light-control-card')) customElements.define('desk-light-control-card',DeskLightControlCard);
+  window.customCards = window.customCards || [];
+  if (!window.customCards.some(card => card.type === 'desk-light-control-card'))
+    window.customCards.push({type:'desk-light-control-card',name:'Desk Light Control',description:'Stateless RF command buttons',preview:true});
+})();

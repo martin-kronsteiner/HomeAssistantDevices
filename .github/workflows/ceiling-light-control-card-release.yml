@@ -19,6 +19,7 @@ jobs:
       - name: Validate dashboard package
         run: |
           node --check dist/ceiling-light-control-card.js
+          node tests/test-desk-light-card.cjs
           python3 -m json.tool hacs.json >/dev/null
           test -s dist/ceiling-light-control-card.js
       - name: Publish dashboard release

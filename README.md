@@ -14,6 +14,8 @@ sind getrennt abgelegt.
   in Home Assistant einstellbar. Der PC sendet keine Audiodaten und braucht
   keinen HA-Benutzer-Token.
 
+- [EYOCEAN-Schreibtischlampe](devices/eyocean-desk-light/): zustandslose RF-Taster und aufklappbare Einstellungen. Die Karte wird über dieselbe Dashboard-Ressource ausgeliefert.
+
 ## Schnellstart ohne Terminal
 
 Home Assistant **2026.11 oder neuer** mit Marketplace wird vorausgesetzt.

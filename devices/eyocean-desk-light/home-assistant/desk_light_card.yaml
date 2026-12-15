@@ -1,0 +1,8 @@
+type: custom:desk-light-control-card
+title: Schreibtischlampe
+power_entity: script.schreibtischlampe_power
+brightness_entity: script.schreibtischlampe_helligkeit
+temperature_entity: script.schreibtischlampe_farbtemperatur
+eco_entity: script.schreibtischlampe_eco
+mode_entity: script.schreibtischlampe_mode
+timer_entity: script.schreibtischlampe_timer
